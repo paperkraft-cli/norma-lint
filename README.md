@@ -61,10 +61,10 @@ Version 0.1 checks prose and Markdown. Run `norma-lint rules` for the full list.
 
 | Area | Examples |
 |---|---|
-| Prose | Banned and caution words, preferred terms, UI verbs per style profile, praise and exclamation marks, sentence length, link text, dashes, dates that read differently by country, US or UK spelling, "see below" |
+| Prose | Spelling, banned and caution words, preferred terms, UI verbs per style profile, passive voice, title-case headings, contractions, praise and exclamation marks, sentence length, link text, dashes, dates that read differently by country, US or UK spelling, "see below" |
 | Markdown | One h1 and no skipped levels, code blocks declare a language, no prompts in copyable commands, code blocks have a lead-in, images have alt text, HTML tables have headers, videos have captions |
 
-Code blocks, inline code, URLs, HTML and MDX components are never checked as prose. Bold and quoted text is treated as a UI label or a message and left alone.
+Code blocks, inline code, URLs, HTML and MDX components are never checked as prose. Spelling runs offline against an English dictionary (en-US or en-GB); add product names and terms to `vocab/accept.txt`. Bold and quoted text is treated as a UI label or a message and left alone.
 
 Later releases add three areas:
 

@@ -39,8 +39,11 @@
   },
   "dependencies": {
     "commander": "^15.1.0",
+    "dictionary-en": "^4.0.0",
+    "dictionary-en-gb": "^3.0.0",
     "ignore": "^7.0.17",
     "mdast-util-to-string": "^4.0.0",
+    "nspell": "^2.1.5",
     "picocolors": "^1.1.1",
     "picomatch": "^4.0.7",
     "remark-frontmatter": "^5.0.0",
@@ -56,6 +59,7 @@
   "devDependencies": {
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.11",
+    "@types/nspell": "^2.1.6",
     "@types/picomatch": "^4.0.3",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

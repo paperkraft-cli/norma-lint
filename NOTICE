@@ -6,3 +6,6 @@ Norma's style profiles draw on the Google developer documentation style guide
 (CC BY 4.0), the Microsoft Writing Style Guide, Diátaxis and Cloudflare's style
 guide. They are credited as sources. None of them endorses this project.
 Rule messages and word lists in this repository are written by Paperkraft.
+
+Spell checking uses nspell (MIT) with the dictionary-en and dictionary-en-gb
+packages (MIT AND BSD), which are built from SCOWL word lists.
