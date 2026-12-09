@@ -1,0 +1,7 @@
+# Advice phrasing that does not belong in reference (NL-R002-2).
+we recommend
+you should
+best practice
+avoid
+prefer
+it is a good idea

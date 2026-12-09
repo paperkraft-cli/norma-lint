@@ -1,0 +1,6 @@
+type: concept              # Norma 9.7, 25.5
+title_form: noun-phrase
+variants:
+  C1: {sections: ["How <it> works", "Why <it> works this way", "When to use <it>", "What <it> is not", {heading: "Related", last: true}], optional: ["Why <it> works this way", "What <it> is not"]}
+  C2: {before_definition: "summary box", sections_from: C1}
+  C3: {sections_from: C1, extra_last_before_related: "Common questions"}

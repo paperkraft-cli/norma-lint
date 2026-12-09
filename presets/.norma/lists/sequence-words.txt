@@ -1,0 +1,6 @@
+# Words that join steps written as prose (NL-P002-2).
+then
+next
+after that
+afterwards
+finally

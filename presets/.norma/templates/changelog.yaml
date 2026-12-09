@@ -1,0 +1,5 @@
+type: changelog            # Norma 9.10, 25.8
+variants:
+  K1: {entry: {heading: "<YYYY-MM-DD>: <what changed>"}}
+  K2: {groups: ["Added", "Changed", "Deprecated", "Removed", "Fixed"]}
+  K3: {entry_per_page: true}

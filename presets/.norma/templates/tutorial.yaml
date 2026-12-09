@@ -1,0 +1,9 @@
+type: tutorial             # Norma 9.1
+title_form: verb-phrase
+variants:
+  default:
+    sections:
+      - {heading: "Before you begin", required: false}
+      - {heading: "<part>", repeat: true, required: true}
+      - {heading: "What you built", required: true}
+      - {heading: "Next steps", required: false, last: true}

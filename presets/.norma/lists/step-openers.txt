@@ -1,0 +1,8 @@
+# Allowed first words of a step that are not verbs (NL-P002-3).
+Optional:
+To
+In
+On
+From
+If
+When

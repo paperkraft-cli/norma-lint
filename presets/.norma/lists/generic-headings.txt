@@ -1,0 +1,8 @@
+# Headings that say nothing on their own (Norma 14.2, 5.1). NL-T003-4.
+# "Overview" is flagged only under an h1 of the same name. Edit freely.
+Overview
+Introduction
+Details
+More
+Notes
+Misc

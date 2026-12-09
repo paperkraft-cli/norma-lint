@@ -1,0 +1,24 @@
+# Abbreviations that do not end a sentence (sentence splitter, NL-W005).
+e.g.
+i.e.
+etc.
+vs.
+approx.
+no.
+Dr.
+Mr.
+Ms.
+Inc.
+Ltd.
+Jan.
+Feb.
+Mar.
+Apr.
+Jun.
+Jul.
+Aug.
+Sep.
+Sept.
+Oct.
+Nov.
+Dec.

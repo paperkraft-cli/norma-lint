@@ -1,0 +1,7 @@
+# Lowercase HTML allowed in llms.txt and llms-full.txt (NL-LLM015).
+br
+details
+summary
+sup
+sub
+kbd

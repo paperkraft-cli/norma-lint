@@ -1,0 +1,12 @@
+# Phrases that state a role, plan or setup requirement (NL-P001-2). {role} expands from roles.txt.
+only {role}s can
+only {role}s
+you must be
+you need to be
+requires the
+requires a
+available on the
+plan only
+you need
+make sure you have
+before you start

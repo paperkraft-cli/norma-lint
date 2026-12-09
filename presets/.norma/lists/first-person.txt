@@ -1,0 +1,8 @@
+# First person plural and reader-as-third-person forms (NL-W001). 'we recommend' is allowed.
+we
+let's
+let us
+our
+ours
+the user
+the users

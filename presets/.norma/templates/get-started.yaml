@@ -1,0 +1,12 @@
+type: get-started          # Norma 9.2, 25.4
+title_form: "Get started | Use <X> with <Y>"
+variants:
+  G1:
+    sections:
+      - {heading: "Before you begin", required: false}
+      - {heading: "<step>", repeat: true, min: 3, max: 5}
+      - {heading: "Next steps", required: true, last: true}
+  G3:
+    sections:
+      - {heading: "<step>", repeat: true}
+      - {heading: "Next steps", required: true, last: true}

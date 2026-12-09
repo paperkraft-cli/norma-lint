@@ -1,0 +1,7 @@
+type: troubleshooting      # Norma 9.4, 25.2
+title_form: "Troubleshoot <area>"
+variants:
+  T1: {entry: {heading: "<error or symptom>", labels: ["**Cause:**", "**Fix:**"], optional_labels: ["**Verify:**"]}, last: "Still stuck?"}
+  T2: {entry: {heading: "<symptom>", component: "Card", subheadings: ["Cause", "Solution"]}, group_by: "<workflow phase>"}
+  T3: {entry: {heading: "<error>", subheadings: ["Symptom", "Cause", "Solution"]}, last: "Need help?"}
+  T4: {title: "<code>: <name>", sections: ["Description", "Possible causes", "Possible solutions", "Additional resources"]}

@@ -1,0 +1,53 @@
+# Norma Lint configuration. Lives in .norma/norma.yaml; found by searching upward from the working directory.
+standard: "1.6"
+style_profile: G              # G | M
+product_name: ""              # used by NL-T002-4 and sentence-case checks
+docs_dir: docs
+include: ["docs/**/*.{md,mdx}"]  # files to lint; files to skip go in .norma/ignore.txt
+
+language:                     # mirrors Norma profile section B
+  spelling: en-US             # en-US | en-GB
+  dashes: off                 # off = em and en dashes flagged in prose
+  contractions: on
+heading_numbers: off
+max_steps_per_procedure: 10
+description_length: [120, 160]
+
+# Areas: switch a whole area on or off.
+areas:
+  prose: on
+  markdown: on
+  structure: on
+  consistency: on
+  llms: on
+
+# Rules: off | suggestion | warning | error. Overrides the rule's default severity.
+rules:
+  # NL-W005: off
+  # NL-W004-2: warning
+
+entry_pages: []               # pages exempt from the orphan rule (NL-X007), besides the docs root
+
+parallel_groups:              # pages that must share title form and section order (NL-X005, NL-X005-2)
+  # - name: connectors
+  #   pages: ["docs/connectors/*/index.mdx"]
+  #   sections: from_first     # from_first | template:<name> | ["Before you begin", "Connect", "Verify", "Next steps"]
+  #   optional: ["Troubleshooting"]
+
+llms:
+  txt: static/llms.txt        # path to a local file; never fetched
+  full: static/llms-full.txt
+  full_enabled: true
+  base_url: "/"               # prefix removed from llms.txt URLs to match page routes
+  order: folders              # folders | a list of paths and globs in order
+  page_marker: "^# "          # how a new page starts in llms-full.txt
+  source_line: "^Source: "    # optional line after the marker that holds the page URL
+  include_optional: false     # treat the llms.txt Optional section as listed pages
+
+templates:                    # variant per type (Norma 25.9); files in .norma/templates/
+  how-to: H1
+  get-started: G1
+  troubleshooting: T1
+  concept: C1
+  reference: R1
+  landing: L1

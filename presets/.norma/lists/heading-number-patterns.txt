@@ -1,0 +1,5 @@
+# Heading starts that number a sequence (T3). Regular expressions.
+^\d+[.)] 
+^Step \d+
+^Part \d+
+^Stage \d+(?!:)

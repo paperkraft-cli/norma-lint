@@ -1,0 +1,2 @@
+# Words never flagged: product names, proper nouns, acronyms. One per line. Case-sensitive.
+# Used by sentence case, spelling locale, term variants and banned words.

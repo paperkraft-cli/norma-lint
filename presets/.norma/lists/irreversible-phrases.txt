@@ -1,0 +1,9 @@
+# Phrases that mark a warning as irreversible (NL-P004).
+cannot be undone
+can't be undone
+can not be undone
+can't undo
+cannot undo
+permanently
+irreversible
+no way to recover

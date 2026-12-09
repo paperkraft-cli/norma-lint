@@ -1,0 +1,9 @@
+# Components that hide content (A1).
+Tabs
+TabItem
+Tab
+details
+Accordion
+AccordionGroup
+Expandable
+Collapse

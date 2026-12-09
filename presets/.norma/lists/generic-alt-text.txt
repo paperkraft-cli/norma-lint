@@ -1,0 +1,10 @@
+# Alt text that describes nothing (AC11).
+image
+img
+picture
+screenshot
+diagram
+photo
+figure
+graphic
+icon

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+# Norma's text stays private until the owner decides to publish it.
+norma/

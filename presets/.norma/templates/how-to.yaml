@@ -1,0 +1,17 @@
+# How-to guide (Norma 9.3, 25.3). Headings are matched case-insensitively; <...> is any heading.
+type: how-to
+title_form: verb-phrase
+variants:
+  H1:
+    sections:
+      - {heading: "Before you begin", required: false}
+      - {heading: "<task>", repeat: true, required: true, contains: ordered-list}
+      - {heading: "Verify", required: true}
+      - {heading: "Optional: <task>", required: false, repeat: true}
+      - {heading: "Next steps", required: true, last: true}
+  H2:
+    sections:
+      - {heading: "Before you begin", required: false}
+      - {heading: "Stage <n>: <outcome>", repeat: true, required: true}
+      - {heading: "Verify", required: true}
+      - {heading: "Next steps", required: true, last: true}

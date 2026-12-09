@@ -1,0 +1,13 @@
+# One term per thing (Norma 7, W3, X8).
+preferred:                    # preferred term: [variants to flag]
+  sign in: ["log in", "login (verb)"]
+  # API key: ["api key", "API-key"]
+distinct:                     # pairs that look like variants but are different words; never flagged by NL-X008-2
+  - ["setup", "set up"]       # noun, verb
+  - ["login", "log in"]
+  - ["signup", "sign up"]
+  - ["backup", "back up"]
+  - ["checkout", "check out"]
+  - ["rollout", "roll out"]
+  - ["shutdown", "shut down"]
+  - ["lookup", "look up"]

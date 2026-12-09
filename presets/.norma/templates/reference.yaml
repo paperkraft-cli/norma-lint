@@ -1,0 +1,9 @@
+type: reference            # Norma 9.5, 9.6, 25.6
+title_form: noun-phrase
+variants:
+  R1: {body: "one table"}
+  R2: {sections: ["<quick reference table>", {heading: "<entry>", repeat: true, fields: ["Type", "Default", "Constraints", "Example"]}]}
+  R3: {sections: ["<object>", "Create", "Retrieve", "List", "Update", "Delete"]}
+  R4: {sections: ["Access", {heading: "<group of fields>", repeat: true}]}
+  api-element: {sections: ["Syntax", "Parameters", "Return value", "Errors", "Remarks", "Example", "Requirements", "See also"]}
+last_any_of: ["Related", "See also"]

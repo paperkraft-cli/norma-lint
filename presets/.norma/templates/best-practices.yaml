@@ -1,0 +1,4 @@
+type: best-practices       # Norma 16.3
+title_form: "Best practices for <goal>"
+variants:
+  default: {sections: ["When to use what", {heading: "<practice as a rule>", repeat: true}, {heading: "Related", last: true}]}

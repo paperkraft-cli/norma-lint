@@ -1,0 +1,23 @@
+# Words ignored when comparing terms and titles.
+a
+an
+the
+and
+or
+of
+to
+in
+on
+for
+with
+by
+from
+at
+as
+is
+are
+your
+you
+it
+this
+that

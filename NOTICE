@@ -1,0 +1,8 @@
+Norma Lint
+Copyright 2026 Paperkraft
+
+Norma Lint checks documentation against Norma, the Paperkraft Docs Standard.
+Norma's style profiles draw on the Google developer documentation style guide
+(CC BY 4.0), the Microsoft Writing Style Guide, Diátaxis and Cloudflare's style
+guide. They are credited as sources. None of them endorses this project.
+Rule messages and word lists in this repository are written by Paperkraft.
