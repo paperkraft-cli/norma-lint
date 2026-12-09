@@ -1,0 +1,93 @@
+import type { Config } from "./config.js";
+import { isFailure, parsePage } from "./parse.js";
+import { Switches } from "./suppress.js";
+import { toRel } from "./files.js";
+import { SEVERITY_RANK, type Finding, type Page, type Position, type Rule, type Severity } from "./types.js";
+
+export interface LintResult {
+  findings: Finding[];
+  files: number;
+  /** Findings hidden by min_level, by severity. */
+  hidden: Record<Severity, number>;
+}
+
+/** The finding reported when a file cannot be parsed. Every other rule skips that file. */
+export const PARSE_RULE = { id: "NL-I006", check: "I6", section: "21.1" };
+
+export function lint(files: string[], config: Config, rules: Rule[], sources?: Map<string, string>): LintResult {
+  const findings: Finding[] = [];
+  const pages: Page[] = [];
+  const switches = new Map<string, Switches>();
+
+  for (const file of files) {
+    const rel = toRel(config.root, file);
+    const result = parsePage(file, rel, sources?.get(file));
+    if (isFailure(result)) {
+      findings.push({
+        rule: PARSE_RULE.id,
+        also: [],
+        check: PARSE_RULE.check,
+        area: "markdown",
+        severity: "error",
+        file: rel,
+        line: result.line,
+        column: result.column,
+        message: `File could not be parsed: ${result.reason}`,
+        section: PARSE_RULE.section,
+      });
+      continue;
+    }
+    pages.push(result);
+    switches.set(rel, new Switches(result));
+  }
+
+  for (const rule of rules) {
+    const setting = config.rules.get(rule.id);
+    if (!config.areas[rule.area] || setting?.level === "off") continue;
+    if (!rule.profiles.includes(config.profile)) continue;
+    const severity = (setting?.level as Severity | undefined) ?? rule.severity;
+    const ctx = { config, options: setting?.options ?? {} };
+    const ids = [rule.id, ...(rule.also ?? []).map((a) => a.id)];
+
+    const add = (file: string | null, at: Position | undefined, message: string) => {
+      const line = at?.line ?? 1;
+      if (file && switches.get(file)?.isOff(ids, line)) return;
+      findings.push({
+        rule: rule.id,
+        also: ids.slice(1),
+        check: rule.check,
+        area: rule.area,
+        severity,
+        file,
+        line,
+        column: at?.column ?? 1,
+        message,
+        section: rule.section,
+      });
+    };
+
+    if (rule.scope === "page") {
+      for (const page of pages) rule.run(page, ctx, (at, message) => add(page.rel, at, message));
+    } else {
+      rule.run(pages, ctx, add);
+    }
+  }
+
+  const hidden: Record<Severity, number> = { error: 0, warning: 0, suggestion: 0 };
+  const shown = findings.filter((f) => {
+    if (SEVERITY_RANK[f.severity] >= SEVERITY_RANK[config.minLevel]) return true;
+    hidden[f.severity]++;
+    return false;
+  });
+
+  shown.sort(
+    (a, b) =>
+      (a.file === null ? 1 : 0) - (b.file === null ? 1 : 0) ||
+      (a.file ?? "").localeCompare(b.file ?? "") ||
+      a.line - b.line ||
+      a.column - b.column ||
+      a.rule.localeCompare(b.rule),
+  );
+
+  return { findings: shown, files: files.length, hidden };
+}
