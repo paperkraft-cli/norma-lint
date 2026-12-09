@@ -32,13 +32,13 @@ npx norma-lint rules       # lists every rule and whether it is on
 npx norma-lint explain NL-C001
 ```
 
-Each finding gives the line, the column, the rule and the Norma section:
+Each finding gives the line, the column and the rule:
 
 ```text
 docs/guides/rotate-keys.md
-  7:1   warning  Avoid "Please": delete it.                                     NL-W004 (7)
-  9:1   error    Code block has no language. Add one after the opening fence.   NL-C001 (5.8)
-  13:5  warning  Link text "here" does not say where it goes.                   NL-W006, NL-AC012 (5.12)
+  7:1   warning  Avoid "Please": delete it.                                     NL-W004
+  9:1   error    Code block has no language. Add one after the opening fence.   NL-C001
+  13:5  warning  Link text "here" does not say where it goes.                   NL-W006, NL-AC012
 
 ✖ 1 error · 2 warnings · 0 suggestions in 1 file (0.1 s)
   Profile G · Norma 1.7 · Run "norma-lint explain NL-W004" for details
