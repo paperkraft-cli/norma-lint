@@ -2,7 +2,7 @@
 
 Norma Lint follows semantic versioning. Rule IDs are never reused, and the JSON output only gains fields within a major version.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (9 December 2026)
 
 First release. Checks Markdown and MDX files against Norma 1.6.
 
