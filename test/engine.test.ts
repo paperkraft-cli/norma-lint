@@ -65,8 +65,10 @@ describe("parse failures", () => {
   });
 
   it("keeps linting the other files", () => {
-    const findings = lintFiles({ "bad.mdx": "<Tabs>\n", "ok.md": page(noLang) });
-    expect(findings.map((f) => f.rule).sort()).toEqual(["NL-C001", "NL-I006"]);
+    const rules = lintFiles({ "bad.mdx": "<Tabs>\n", "ok.md": page(noLang) }).map((f) => `${f.file}:${f.rule}`);
+    expect(rules).toContain("docs/bad.mdx:NL-I006");
+    expect(rules).toContain("docs/ok.md:NL-C001");
+    expect(rules.filter((r) => r.startsWith("docs/bad.mdx"))).toEqual(["docs/bad.mdx:NL-I006"]);
   });
 });
 
@@ -78,7 +80,9 @@ describe("input edge cases", () => {
   });
 
   it("handles an empty file", () => {
-    expect(lintFiles({ "empty.md": "" }).map((f) => f.rule)).toEqual(["NL-AC009"]);
+    const rules = lintFiles({ "empty.md": "" }).map((f) => f.rule);
+    expect(rules).toContain("NL-AC009");
+    expect(rules).not.toContain("NL-I000");
   });
 
   it("sorts findings by file, then line", () => {

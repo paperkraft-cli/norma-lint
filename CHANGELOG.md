@@ -2,6 +2,11 @@
 
 Norma Lint follows semantic versioning. Rule IDs are never reused, and the JSON output only gains fields within a major version.
 
+## Unreleased
+
+- Page structure rules, read against the page's declared `type:` and the templates in `.norma/templates/`: NL-PT002 (page type), NL-T001, NL-T001-2, NL-T001-3 (titles), NL-T002 to NL-T002-4 (description present, length, opener, product name), NL-T003-2, NL-T003-4, NL-T003-5, NL-T003-6 (headings), NL-T004 (part order), NL-P001 (prerequisites first), NL-P005 (step count), NL-P006 (closing section and Verify), NL-R002 and NL-R002-2 (no steps or advice on reference pages), NL-A001 (main answer hidden in tabs or accordions), NL-D012 (token budget).
+- NL-S001 also reports a spaced hyphen used as a dash. NL-S001-3 reports each word once and skips all-caps words.
+
 ## 0.1.0 (9 December 2026)
 
 First release. Checks Markdown and MDX files against Norma 1.6.
