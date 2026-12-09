@@ -33,7 +33,7 @@ export function formatText(result: LintResult, config: Config, seconds: number):
       label: ruleLabel(f),
     }));
     const whereWidth = Math.max(...rows.map((r) => r.where.length));
-    const msgWidth = Math.min(Math.max(...rows.map((r) => r.message.length)), 72);
+    const msgWidth = Math.min(Math.max(...rows.map((r) => r.message.length)), 100);
     for (const r of rows) {
       const sev = COLOR[r.severity](r.severity.padEnd(10));
       out.push(`  ${pc.dim(r.where.padEnd(whereWidth))}  ${sev}  ${r.message.padEnd(msgWidth)}  ${r.label}`);

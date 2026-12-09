@@ -118,6 +118,9 @@ describe("NL-W006 link text", () => {
     ["See [here](/api).", "[Click here](/billing) for plans.", "[Read more](/x).", "Go to https://example.com/docs now."],
     ["See [API reference](/api).", "See [the rate limits page](/limits).", "Email [support@example.com](mailto:support@example.com).", "Run `curl https://example.com`."],
   );
+  it("does not flag a file name used as link text", () => {
+    expect(flags("NL-W006", "See [ROADMAP.md](ROADMAP.md) and [LICENSE](LICENSE).")).toEqual([]);
+  });
   it("reports once and names AC12", () => {
     expect(flags("NL-W006", "See [here](/api).")[0].also).toEqual(["NL-AC012"]);
   });

@@ -320,8 +320,7 @@ export const linkText: PageRule = {
       const plain = text.toLowerCase().replace(/[.:!?]+$/, "");
       if (vague.has(plain)) {
         report(start(link), `Link text "${text}" does not say where it goes. Use the page or section title.`);
-      } else if (text && (text === link.url || text === link.url.replace(/^mailto:/, ""))) {
-        if (link.url.startsWith("mailto:")) return;
+      } else if (text === link.url && /^(https?:\/\/|www\.)/i.test(text)) {
         report(start(link), `Link text is the URL. Use the page or section title instead.`);
       }
     });
