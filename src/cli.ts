@@ -32,7 +32,14 @@ program
     const began = performance.now();
     const config = loadConfig(process.cwd(), opts.config);
     if (opts.minLevel) config.minLevel = opts.minLevel;
+    warnUnknownRules(config);
     const files = await collectFiles(config, paths, process.cwd());
+    if (files.length === 0) {
+      const where = paths.length
+        ? paths.join(", ")
+        : `${config.include.join(", ")} (include in ${config.normaDir ? ".norma/norma.yaml" : "the default settings"})`;
+      throw new Error(`No Markdown or MDX files match ${where}.`);
+    }
     const result = lint(files, config, builtinRules);
     const seconds = (performance.now() - began) / 1000;
     console.log(opts.format === "json" ? formatJson(result, config, pkg.version) : formatText(result, config, seconds));
@@ -42,6 +49,15 @@ program
     const tooMany = opts.maxWarnings !== undefined && warnings > opts.maxWarnings;
     process.exitCode = errors > 0 || tooMany ? EXIT.findings : EXIT.clean;
   });
+
+/** A rule ID in norma.yaml that no rule answers to is almost always a typo. */
+function warnUnknownRules(config: ReturnType<typeof loadConfig>): void {
+  for (const id of config.rules.keys()) {
+    if (!findRule(builtinRules, id)) {
+      console.error(pc.yellow(`norma.yaml: no rule ${id}. Run "norma-lint rules" to list them.`));
+    }
+  }
+}
 
 program
   .command("rules")

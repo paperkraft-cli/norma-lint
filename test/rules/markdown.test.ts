@@ -241,3 +241,17 @@ describe("NL-AC015 video captions", () => {
     expect(run("NL-AC015", page(md), { file })).toEqual([]);
   });
 });
+
+describe("fixes from a run on the Docusaurus docs", () => {
+  it("allows a code-only heading with an MDX anchor or several names", () => {
+    expect(run("NL-T003", page("### `content` {/* #content-1 */}"), { file: "page.mdx" })).toEqual([]);
+    expect(run("NL-T003", page("#### `baseUrl`, `title`"))).toEqual([]);
+    expect(run("NL-T003", page("## `id` {#custom-id}"))).toEqual([]);
+  });
+  it("still flags code mixed with words", () => {
+    expect(run("NL-T003", page("## Set the `id` field"))).toHaveLength(1);
+  });
+  it("does not ask for a lead-in before mdx-code-block", () => {
+    expect(run("NL-C002", page("## Tabs\n\n```mdx-code-block\n<Tabs>\n```"))).toEqual([]);
+  });
+});

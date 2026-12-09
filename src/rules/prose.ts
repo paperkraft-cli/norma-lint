@@ -1,8 +1,8 @@
 import { toString } from "mdast-util-to-string";
 import type { Link } from "mdast";
 import { visit } from "unist-util-visit";
-import { pageSegments, phraseBody, phrasePattern, sentences, type Segment } from "../prose.js";
-import type { PageRule, Profile, Report, RuleContext } from "../types.js";
+import { OPAQUE, pageSegments, phraseBody, phrasePattern, sentences, type Segment } from "../prose.js";
+import type { PageRule, Position, Profile, Report, RuleContext } from "../types.js";
 import { start } from "./util.js";
 
 const both: Profile[] = ["G", "M"];
@@ -84,6 +84,80 @@ export const voice: PageRule = {
   },
 };
 
+const BE = "(?:is|are|was|were|be|been|being|isn't|aren't|wasn't|weren't)";
+
+export const passive: PageRule = {
+  scope: "page",
+  id: "NL-W001-2",
+  check: "W1",
+  area: "prose",
+  severity: "suggestion",
+  profiles: both,
+  section: "4.2",
+  title: "Active voice",
+  detects: 'A form of "be" followed by a past participle: a regular -ed form or one from lists/irregular-participles.txt.',
+  notFlagged: 'Participles that work as adjectives, from lists/participle-adjectives.txt ("is required", "is enabled"). Code, bold and quoted text.',
+  bad: "The key is rotated by the owner.",
+  good: "The owner rotates the key.",
+  run(page, ctx, report) {
+    const irregular = ctx.config.lists.words("lists/irregular-participles.txt").map((w) => w.toLowerCase());
+    const adjectives = new Set(ctx.config.lists.words("lists/participle-adjectives.txt").map((w) => w.toLowerCase()));
+    const participle = `(?:\\p{L}{2,}ed|${irregular.join("|")})`;
+    const re = new RegExp(`(?<![\\p{L}'])${BE}\\s+(?:(?:not|also|then|now|automatically|only)\\s+)?(${participle})(?![\\p{L}])`, "giu");
+    eachMatch(pageSegments(page), ctx, re, (m, s) => {
+      if (adjectives.has(m[1].toLowerCase())) return;
+      report(at(s, m.index!), `Possible passive voice: ${quote(m[0])}. Say who does what.`);
+    });
+  },
+};
+
+const ACRONYM = /^[\p{Lu}\d]{2,}s?$/u;
+const SMALL_WORDS = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to", "vs", "with"]);
+
+export const headingCase: PageRule = {
+  scope: "page",
+  id: "NL-T003-3",
+  check: "T3",
+  area: "prose",
+  severity: "suggestion",
+  profiles: both,
+  section: "5.1",
+  title: "Headings in sentence case",
+  detects:
+    "A heading or page title in title case: two or more words after the first start with a capital, or every word after the first does. Acronyms and names from vocab/accept.txt, product_name and terms.yaml do not count.",
+  notFlagged: 'One capitalized name ("Connect to Snowflake"). Words after a colon. Code, and words with capitals inside (GitHub, iOS).',
+  bad: "## Set Up Your Account\nRotate API Keys",
+  good: "## Set up your account\nRotate API keys",
+  run(page, ctx, report) {
+    const names = new Set<string>();
+    for (const entry of ctx.config.lists.words("vocab/accept.txt")) for (const w of entry.split(/\s+/)) names.add(w);
+    for (const w of ctx.config.productName.split(/\s+/)) if (w) names.add(w);
+    const vocab = ctx.config.lists.yaml<{ preferred?: Record<string, unknown> }>("vocab/terms.yaml");
+    for (const term of Object.keys(vocab?.preferred ?? {})) for (const w of term.split(/\s+/)) names.add(w);
+
+    const check = (text: string, at: Position | undefined) => {
+      const words = text.replace(/^.*:\s*/, (m) => m.split(/\s+/)[0] + " ").split(/\s+/).filter((w) => /^\p{L}/u.test(w));
+      const tail = words.slice(1).map((w) => w.replace(/[^\p{L}\d'-]+$/u, ""));
+      const cappedSmall = tail.filter((w) => SMALL_WORDS.has(w.toLowerCase()) && /^\p{Lu}/u.test(w) && !ACRONYM.test(w));
+      const rest = tail.filter((w) => !SMALL_WORDS.has(w.toLowerCase()));
+      const judged = rest.filter((w) => !ACRONYM.test(w) && !names.has(w) && !/\p{Ll}\p{Lu}/u.test(w) && !w.includes(OPAQUE));
+      const capitals = [...cappedSmall, ...judged.filter((w) => /^\p{Lu}/u.test(w))];
+      if (capitals.length >= 2 || (capitals.length >= 1 && capitals.length === judged.length && rest.length >= 2)) {
+        report(at, `Use sentence case: capitalize only the first word and names (${capitals.map((c) => `"${c}"`).join(", ")}).`);
+      }
+    };
+
+    const fmTitle = page.frontmatter.title;
+    if (typeof fmTitle === "string") {
+      const line = page.lines.findIndex((l) => /^title\s*:/.test(l));
+      check(fmTitle, line >= 0 ? { line: line + 1, column: 1 } : { line: 1, column: 1 });
+    }
+    for (const s of pageSegments(page)) {
+      if (s.kind === "heading" && s.text.trim() !== (typeof fmTitle === "string" ? fmTitle.trim() : "")) check(s.text, at(s, 0));
+    }
+  },
+};
+
 interface UiVerb {
   use: string;
   when?: string;
@@ -117,7 +191,10 @@ export const uiVerbs: PageRule = {
         const sentence = s.text.toLowerCase();
         if (rule.except?.some((e) => sentence.includes(e.toLowerCase()))) return;
         if (rule.except_keys && KEY.test(after)) return;
-        if (word === "press" && !/^\s+(the\s+)?\S+(\s+\S+)?\s+button\b/i.test(after)) return;
+        const next = m.index! + m[0].length + (after.length - after.trimStart().length);
+        const pressesControl = /^\s+(the\s+)?(\S+\s+){0,2}button\b/i.test(after) || s.strong.some((r) => r.start === next);
+        if ((word === "press" || word === "hit") && !pressesControl) return;
+        if (word === "navigate to" && /\bto\s*$/i.test(s.text.slice(0, m.index!))) return;
         if (rule.when === "checkbox" && !/check\s?box/.test(sentence)) return;
         if (rule.when === "verb" && !/^\s+(the|on|off|it|this|that|between)\b/i.test(after)) return;
         if (rule.when === "toggle" && !/\b(toggle|switch)\b/.test(sentence)) return;
@@ -171,9 +248,16 @@ function bannedFor(ctx: RuleContext, severity: Banned["severity"]): [string, Ban
   return entries.filter(([, b]) => b.severity === severity);
 }
 
+/** "(delete), only" becomes 'delete it, or use "only"'; "(state the fact)" becomes "state the fact". */
 function advice(use: string): string {
-  if (use.startsWith("(")) return use.slice(1, -1).replace(/^delete$/, "delete it");
-  return `use "${use}"`;
+  return use
+    .split(/,\s*(?![^(]*\))/)
+    .map((part) => {
+      const note = part.trim().match(/^\((.*)\)$/);
+      if (note) return note[1] === "delete" ? "delete it" : note[1];
+      return `use "${part.trim()}"`;
+    })
+    .join(", or ");
 }
 
 export const bannedWords: PageRule = {
@@ -320,7 +404,7 @@ export const linkText: PageRule = {
       const plain = text.toLowerCase().replace(/[.:!?]+$/, "");
       if (vague.has(plain)) {
         report(start(link), `Link text "${text}" does not say where it goes. Use the page or section title.`);
-      } else if (text === link.url && /^(https?:\/\/|www\.)/i.test(text)) {
+      } else if (text === link.url && /^(https?:\/\/|www\.)/i.test(text) && !link.children.some((c) => c.type === "inlineCode")) {
         report(start(link), `Link text is the URL. Use the page or section title instead.`);
       }
     });
@@ -578,6 +662,8 @@ export const valueInImage: PageRule = {
 
 export const proseRules: PageRule[] = [
   voice,
+  passive,
+  headingCase,
   uiVerbs,
   terms,
   bannedWords,

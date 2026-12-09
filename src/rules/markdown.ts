@@ -26,6 +26,8 @@ function previousBlock(parent: Parent, index: number): Nodes | undefined {
 }
 
 const OUTPUT_LANGS = new Set(["text", "plaintext", "txt", "output", "log", "console-output"]);
+/** Wrappers that only carry MDX, not code a reader runs. */
+const WRAPPER_LANGS = new Set(["mdx-code-block"]);
 
 export const headingMarkup: PageRule = {
   scope: "page",
@@ -42,7 +44,10 @@ export const headingMarkup: PageRule = {
   good: "## Create a sprint",
   run(page, _ctx, report) {
     visit(page.tree, "heading", (heading: Heading) => {
-      if (heading.children.length === 1 && heading.children[0].type === "inlineCode") return;
+      const named = heading.children.filter(
+        (c) => c.type !== "mdxTextExpression" && !(c.type === "text" && /^[\s,/&{}#\w-]*$/.test(c.value) && !/[\p{L}]{2,}/u.test(c.value.replace(/\{#[\w-]+\}/g, ""))),
+      );
+      if (named.length > 0 && named.every((c) => c.type === "inlineCode")) return;
       const kinds: [string, string][] = [
         ["strong", "bold text"],
         ["inlineCode", "inline code"],
@@ -140,6 +145,7 @@ export const codeLeadIn: PageRule = {
   run(page, _ctx, report) {
     visit(page.tree, "code", (code: Code, index, parent) => {
       if (!parent || index === undefined || isJsx(parent as Node) || !isFenced(code, page.lines)) return;
+      if (WRAPPER_LANGS.has(code.lang?.toLowerCase() ?? "")) return;
       const prev = previousBlock(parent as Parent, index);
       if (prev?.type === "code" && OUTPUT_LANGS.has(code.lang?.toLowerCase() ?? "")) return;
       if (prev === undefined ? parent.type === "root" : LEAD_IN_BREAKERS.has(prev.type)) {

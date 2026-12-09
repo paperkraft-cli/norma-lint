@@ -21,8 +21,10 @@ export async function collectFiles(config: Config, paths: string[], cwd: string)
         for (const file of await glob(DOC_GLOB, { cwd: abs, absolute: true, ignore: ["**/node_modules/**"] })) {
           found.add(file);
         }
-      } else {
+      } else if (/\.mdx?$/i.test(abs)) {
         found.add(abs);
+      } else {
+        throw new Error(`Not a Markdown or MDX file: ${p}`);
       }
     }
   }

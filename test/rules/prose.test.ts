@@ -221,3 +221,46 @@ describe("prose masking", () => {
     expect(run("NL-W004", page("Order from Just Eat."), { tweak })).toEqual([]);
   });
 });
+
+describe("fixes from a run on the Docusaurus docs", () => {
+  it("does not treat a non-UI hit as a UI verb", () => {
+    expect(run("NL-W002", page("You pay once you hit those limits."))).toEqual([]);
+    expect(run("NL-W002", page("Hit **Save**."))).toHaveLength(1);
+  });
+  it('does not flag "to navigate to"', () => {
+    expect(run("NL-W002", page("The link to navigate to on click."))).toEqual([]);
+  });
+  it("does not flag a URL shown in code font as link text", () => {
+    expect(run("NL-W006", page("Open [`http://localhost:3000`](http://localhost:3000)."))).toEqual([]);
+  });
+  it("words advice with two options", () => {
+    expect(run("NL-W004", page("Just add it."))[0].message).toBe('Avoid "Just": delete it, or use "only".');
+  });
+});
+
+describe("NL-W001-2 passive voice", () => {
+  cases(
+    "NL-W001-2",
+    ["The key is rotated by the owner.", "Events are signed with your secret.", "The file was not found.", "Keys are automatically deleted."],
+    ["The owner rotates the key.", "A key is required.", "The feature is enabled.", "Run `is deleted`.", "This is red."],
+  );
+});
+
+describe("NL-T003-3 heading case", () => {
+  cases(
+    "NL-T003-3",
+    ["## Set Up Your Account", "## Rotate API Keys", "### Add A Webhook"],
+    ["## Set up your account", "## Connect to Snowflake", "## Rotate API keys", "## Use GitHub with iOS", "## Step 2: Add A key".replace("A key", "a key")],
+  );
+  it("checks the frontmatter title", () => {
+    const [f] = run("NL-T003-3", page("Text.", "title: Rotate API Keys"));
+    expect(f.line).toBe(2);
+  });
+  it("treats names in accept.txt as names", () => {
+    const tweak = (c: Config) => {
+      const real = c.lists.words.bind(c.lists);
+      c.lists.words = (name: string) => (name === "vocab/accept.txt" ? ["Acme", "Cloud"] : real(name));
+    };
+    expect(run("NL-T003-3", page("## Use Acme Cloud"), { tweak })).toEqual([]);
+  });
+});

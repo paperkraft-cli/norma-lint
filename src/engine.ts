@@ -66,10 +66,33 @@ export function lint(files: string[], config: Config, rules: Rule[], sources?: M
       });
     };
 
+    const crashed = (file: string | null, err: unknown) =>
+      findings.push({
+        rule: "NL-I000",
+        also: [],
+        check: "",
+        area: rule.area,
+        severity: "error",
+        file,
+        line: 1,
+        column: 1,
+        message: `${rule.id} failed on this file: ${(err as Error).message}. Please report it.`,
+        section: "",
+      });
     if (rule.scope === "page") {
-      for (const page of pages) rule.run(page, ctx, (at, message) => add(page.rel, at, message));
+      for (const page of pages) {
+        try {
+          rule.run(page, ctx, (at, message) => add(page.rel, at, message));
+        } catch (err) {
+          crashed(page.rel, err);
+        }
+      }
     } else {
-      rule.run(pages, ctx, add);
+      try {
+        rule.run(pages, ctx, add);
+      } catch (err) {
+        crashed(null, err);
+      }
     }
   }
 
