@@ -73,3 +73,11 @@ NL-OP002 (frontmatter `last_updated`, `lastUpdated` or `last_update` present) is
 ## D-018 GitHub org and names (9 December 2026)
 
 GitHub org: `paperkraft-cli` (open source). `paperkraft` on GitHub belongs to an unrelated personal account. Repo: `paperkraft-cli/norma-lint`. npm package: `norma-lint` (unscoped; `norma` is taken). Command: `norma`. Copyright holder: Paperkraft.
+
+## D-019 Custom rule format follows Vale's model (9 December 2026)
+
+From docs.vale.sh/topics/styles. Custom rules in `.norma/rules/custom/` will use the same shape so Vale users can read them: `extends` names a check type (existence, substitution, occurrence, repetition, consistency, conditional, capitalization, metric); fields `message`, `level`, `scope`, `link`, `tokens`, `swap`, `ignorecase`, `nonword`, `exceptions`, `limit`. Two ideas taken as well: a rule can extend another rule and add or remove list entries (`tokens+`, `tokens-`), and scopes combine with `&` (and), `~` (not) and lists (or). Norma adds its own check types for structure, cross-page and llms rules. Vale's built-in style (Terms, Avoid, Spelling, Repetition from vocab) maps to NL-W003, NL-W004, the planned spell check and a repetition rule.
+
+## D-020 What part 1 does not do yet (9 December 2026)
+
+Positions inside JSX attributes point at the element, not the attribute. Long messages break the column alignment in terminal output. Both are cosmetic and stay for part 5.

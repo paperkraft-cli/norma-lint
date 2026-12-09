@@ -1,6 +1,6 @@
 {
   "name": "norma-lint",
-  "version": "0.1.0",
+  "version": "0.1.0-dev",
   "description": "Norma Lint: a deterministic linter for documentation. Checks prose, Markdown, page structure, cross-page consistency and llms.txt against Norma, the Paperkraft Docs Standard.",
   "license": "MIT",
   "author": "Paperkraft",
@@ -39,6 +39,7 @@
   "dependencies": {
     "commander": "^15.1.0",
     "ignore": "^7.0.17",
+    "mdast-util-to-string": "^4.0.0",
     "picocolors": "^1.1.1",
     "picomatch": "^4.0.7",
     "remark-frontmatter": "^5.0.0",

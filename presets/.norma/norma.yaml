@@ -2,6 +2,8 @@
 standard: "1.6"
 style_profile: G              # G | M
 product_name: ""              # used by NL-T002-4 and sentence-case checks
+platform: ""                  # docusaurus | mintlify | other; mintlify renders the frontmatter title as an h1
+min_level: warning            # error | warning | suggestion; suggestions are hidden unless set here
 docs_dir: docs
 include: ["docs/**/*.{md,mdx}"]  # files to lint; files to skip go in .norma/ignore.txt
 
