@@ -55,7 +55,7 @@ export function formatText(result: LintResult, config: Config, seconds: number):
   const notes = [`Profile ${config.profile}`, `Norma ${config.standard}`];
   if (hidden > 0) notes.push(`${plural(hidden, "finding")} below min_level not shown`);
   const firstRule = result.findings[0]?.rule;
-  if (firstRule) notes.push(`Run "norma explain ${firstRule}" for details`);
+  if (firstRule) notes.push(`Run "norma-lint explain ${firstRule}" for details`);
   out.push(pc.dim(`  ${notes.join(" · ")}`));
   return out.join("\n");
 }

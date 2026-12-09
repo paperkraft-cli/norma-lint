@@ -16,13 +16,14 @@ Linting runs offline. It uses no AI and sends nothing over the network, so the s
 
 ## How it differs from Vale
 
-[Vale](https://vale.sh) checks prose one file at a time, against a style you install. Norma Lint also checks prose, but its main job is the docs set as a whole: whether each page has the shape its type needs, and whether pages agree with each other and with llms.txt. It ships with Norma's rules, so `norma init` gives a working setup without installing a style package.
+[Vale](https://vale.sh) checks prose one file at a time, against a style you install. Norma Lint also checks prose, but its main job is the docs set as a whole: whether each page has the shape its type needs, and whether pages agree with each other and with llms.txt. It ships with Norma's rules, so `norma-lint init` gives a working setup without installing a style package.
 
 Teams can run both.
 
-## Planned usage
+## Usage
 
 ```bash
+npm i -D @paperkraft-cli/norma-lint
 npx norma-lint init        # writes the .norma/ folder with Norma's defaults
 npx norma-lint lint docs/  # checks every page under docs/
 ```

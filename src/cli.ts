@@ -16,7 +16,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 const EXIT = { clean: 0, findings: 1, failure: 2 } as const;
 
 const program = new Command()
-  .name("norma")
+  .name("norma-lint")
   .description("Check docs against Norma, the Paperkraft Docs Standard.")
   .version(pkg.version);
 
@@ -65,7 +65,7 @@ program
   .action((id: string) => {
     const rule = findRule(builtinRules, id);
     if (!rule) {
-      console.error(`No rule ${id}. Run "norma rules" to list them.`);
+      console.error(`No rule ${id}. Run "norma-lint rules" to list them.`);
       process.exitCode = EXIT.failure;
       return;
     }
@@ -107,7 +107,7 @@ program
       .replace(/^style_profile: \S+/m, `style_profile: ${opts.profile}`)
       .replace(/^include: .*$/m, `include: ["${opts.docs}"]`);
     writeFileSync(yamlPath, yaml);
-    console.log(`Created .norma/ with profile ${opts.profile}. Edit .norma/norma.yaml, then run "norma lint".`);
+    console.log(`Created .norma/ with profile ${opts.profile}. Edit .norma/norma.yaml, then run "norma-lint lint".`);
   });
 
 program.parseAsync().catch((err: unknown) => {
