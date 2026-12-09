@@ -92,3 +92,13 @@ describe("input edge cases", () => {
     );
   });
 });
+
+describe("line format", () => {
+  it("prints file:line:column so terminals can link each finding", async () => {
+    const { formatLine } = await import("../src/report/line.js");
+    const findings = lintFiles({ "a.md": page(noLang) }).filter((f) => f.rule === "NL-C001");
+    expect(formatLine({ findings, files: 1, hidden: { error: 0, warning: 0, suggestion: 0 } })).toBe(
+      "docs/a.md:7:1: error: Code block has no language. Add one after the opening fence, such as ```sh or ```json. [NL-C001]",
+    );
+  });
+});

@@ -48,6 +48,7 @@ docs/guides/rotate-keys.md
 
 | Option | What it does |
 |---|---|
+| `-f, --format line` | One finding per line as `file:line:column`, which terminals and editors turn into links |
 | `-f, --format json` | Machine-readable output |
 | `--min-level <level>` | Lowest level to show: `error`, `warning` or `suggestion`. Default: `warning` |
 | `--max-warnings <n>` | Fail when there are more warnings than this |

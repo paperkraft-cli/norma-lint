@@ -6,6 +6,7 @@ Norma Lint follows semantic versioning. Rule IDs are never reused, and the JSON 
 
 Adds page structure, cross-page and llms.txt checks: all five areas of the free scope are now covered.
 
+- `--format line` prints one finding per line as `file:line:column: severity: message [rule]`, so terminals and editors can link each finding.
 - Naming files on the command line (`norma-lint lint docs/a.md`) still reads the rest of the site, so cross-page rules judge against every page; findings are reported for the named files only.
 - Faster: each word list is matched in one pass, spelling verdicts are kept for the whole run, and sentence-start checks no longer rescan the text. 1,156 files take about 7 s; 1,000 typical pages take about 1 s.
 - Fixed: a `<video>` written on one line in Markdown was not checked for captions; "Before you begin:" with a colon was not seen as the prerequisites section; overlapping list entries such as "please" and "please note" were reported twice.

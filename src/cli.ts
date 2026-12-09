@@ -7,6 +7,7 @@ import { ConfigError, loadConfig, PRESET_DIR } from "./config.js";
 import { lint } from "./engine.js";
 import { collectFiles } from "./files.js";
 import { formatJson } from "./report/json.js";
+import { formatLine } from "./report/line.js";
 import { formatText } from "./report/text.js";
 import { builtinRules, findRule } from "./rules/index.js";
 import type { Severity } from "./types.js";
@@ -24,7 +25,7 @@ program
   .command("lint", { isDefault: true })
   .description("Check Markdown and MDX files.")
   .argument("[paths...]", "files or folders; default: the include patterns in norma.yaml")
-  .addOption(new Option("-f, --format <format>", "output format").choices(["text", "json"]).default("text"))
+  .addOption(new Option("-f, --format <format>", "output format").choices(["text", "line", "json"]).default("text"))
   .addOption(new Option("--min-level <level>", "lowest severity to show").choices(["error", "warning", "suggestion"]))
   .option("--max-warnings <n>", "fail when there are more warnings than this", (v) => Number.parseInt(v, 10))
   .option("-c, --config <dir>", "path to a .norma folder")
@@ -44,7 +45,11 @@ program
     const context = paths.length ? await collectFiles(config, [], process.cwd()) : [];
     const result = lint(files, config, builtinRules, undefined, context);
     const seconds = (performance.now() - began) / 1000;
-    console.log(opts.format === "json" ? formatJson(result, config, pkg.version) : formatText(result, config, seconds));
+    if (opts.format === "json") console.log(formatJson(result, config, pkg.version));
+    else if (opts.format === "line") {
+      const lines = formatLine(result);
+      if (lines) console.log(lines);
+    } else console.log(formatText(result, config, seconds));
 
     const errors = result.findings.filter((f) => f.severity === "error").length;
     const warnings = result.findings.filter((f) => f.severity === "warning").length;
