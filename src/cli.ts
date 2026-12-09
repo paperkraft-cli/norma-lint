@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Command, Option } from "commander";
 import pc from "picocolors";
 import { ConfigError, loadConfig, PRESET_DIR } from "./config.js";
 import { lint } from "./engine.js";
 import { collectFiles } from "./files.js";
+import { createNormaDir, updateNormaDir } from "./init.js";
+import { formatGithub } from "./report/github.js";
 import { formatJson } from "./report/json.js";
 import { formatLine } from "./report/line.js";
 import { formatText } from "./report/text.js";
@@ -18,14 +20,14 @@ const EXIT = { clean: 0, findings: 1, failure: 2 } as const;
 
 const program = new Command()
   .name("norma-lint")
-  .description("Check docs against Norma, the Paperkraft Docs Standard.")
+  .description("Check docs against Norma, a standard for product documentation.")
   .version(pkg.version);
 
 program
   .command("lint", { isDefault: true })
   .description("Check Markdown and MDX files.")
   .argument("[paths...]", "files or folders; default: the include patterns in norma.yaml")
-  .addOption(new Option("-f, --format <format>", "output format").choices(["text", "line", "json"]).default("text"))
+  .addOption(new Option("-f, --format <format>", "output format").choices(["text", "line", "json", "github"]).default("text"))
   .addOption(new Option("--min-level <level>", "lowest severity to show").choices(["error", "warning", "suggestion"]))
   .option("--max-warnings <n>", "fail when there are more warnings than this", (v) => Number.parseInt(v, 10))
   .option("-c, --config <dir>", "path to a .norma folder")
@@ -49,6 +51,11 @@ program
     else if (opts.format === "line") {
       const lines = formatLine(result);
       if (lines) console.log(lines);
+    } else if (opts.format === "github") {
+      // Annotations for the pull request, then the readable report for the job log.
+      const commands = formatGithub(result, config);
+      if (commands) console.log(commands);
+      console.log(formatText(result, config, seconds));
     } else console.log(formatText(result, config, seconds));
 
     const errors = result.findings.filter((f) => f.severity === "error").length;
@@ -113,23 +120,36 @@ program
 
 program
   .command("init")
-  .description("Create a .norma folder with Norma's defaults.")
+  .description("Create a .norma folder with Norma's defaults, or update one after an upgrade.")
   .addOption(new Option("-p, --profile <profile>", "style profile").choices(["G", "M"]).default("G"))
   .option("-d, --docs <glob>", "files to lint", "docs/**/*.{md,mdx}")
-  .option("--force", "overwrite an existing .norma folder")
-  .action((opts: { profile: string; docs: string; force?: boolean }) => {
+  .option("--update", "refresh lists and templates to this version's defaults; keeps norma.yaml, vocab and any list you edited")
+  .option("--overwrite", "with --update, also replace lists and templates you edited")
+  .option("--force", "overwrite an existing .norma folder completely")
+  .action((opts: { profile: string; docs: string; update?: boolean; overwrite?: boolean; force?: boolean }) => {
     const target = resolve(".norma");
+    if (opts.update) {
+      if (!existsSync(join(target, "norma.yaml"))) {
+        console.error('No .norma folder here. Run "norma-lint init" first.');
+        process.exitCode = EXIT.failure;
+        return;
+      }
+      const r = updateNormaDir(target, PRESET_DIR, opts.overwrite);
+      const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
+      console.log(`Updated .norma/: ${count(r.added.length, "file")} added, ${count(r.updated.length, "file")} updated, ${r.same} already current.`);
+      if (r.kept.length) {
+        console.log(`Kept ${count(r.kept.length, "file")} that differ from the defaults (edited, or from an older version):`);
+        for (const f of r.kept) console.log(`  ${f}`);
+        console.log('Run "norma-lint init --update --overwrite" to replace them with the defaults.');
+      }
+      return;
+    }
     if (existsSync(target) && !opts.force) {
-      console.error(".norma already exists. Use --force to overwrite it.");
+      console.error(".norma already exists. Use --update to refresh its lists, or --force to overwrite it.");
       process.exitCode = EXIT.failure;
       return;
     }
-    cpSync(PRESET_DIR, target, { recursive: true, force: true });
-    const yamlPath = join(target, "norma.yaml");
-    const yaml = readFileSync(yamlPath, "utf8")
-      .replace(/^style_profile: \S+/m, `style_profile: ${opts.profile}`)
-      .replace(/^include: .*$/m, `include: ["${opts.docs}"]`);
-    writeFileSync(yamlPath, yaml);
+    createNormaDir(target, PRESET_DIR, opts.profile, opts.docs);
     console.log(`Created .norma/ with profile ${opts.profile}. Edit .norma/norma.yaml, then run "norma-lint lint".`);
   });
 

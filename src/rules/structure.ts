@@ -2,7 +2,7 @@ import type { Heading, List, Nodes, Root, RootContent } from "mdast";
 import { toString } from "mdast-util-to-string";
 import type { Node } from "unist";
 import { visit } from "unist-util-visit";
-import type { Page, PageRule, Profile, RuleContext } from "../types.js";
+import type { Page, PageRule, Profile, Rule, RuleContext, SiteRule } from "../types.js";
 import { isJsx, start, type JsxElement } from "./util.js";
 
 const both: Profile[] = ["G", "M"];
@@ -58,8 +58,8 @@ function requiresHeading(ctx: RuleContext, type: string, heading: string): boole
   }
 }
 
-export const pageType: PageRule = {
-  scope: "page",
+export const pageType: SiteRule = {
+  scope: "site",
   id: "NL-PT002",
   check: "PT2",
   area: "structure",
@@ -68,12 +68,19 @@ export const pageType: PageRule = {
   section: "1",
   title: "Page declares its type",
   detects:
-    "A page with no type in its frontmatter. Types: how-to, get-started, tutorial, concept, reference, troubleshooting, overview, landing, faq, best-practices, changelog. Rules that depend on the type skip pages without one.",
+    "A page with no type in its frontmatter. Types: how-to, get-started, tutorial, concept, reference, troubleshooting, overview, landing, faq, best-practices, changelog. Rules that depend on the type skip pages without one. When no page on the site declares a type, this is reported once for the site.",
   notFlagged: "Pages listed in .norma/ignore.txt. The rule can be turned off for sites that do not use types.",
   bad: "---\ntitle: Rotate an API key\n---",
   good: "---\ntitle: Rotate an API key\ntype: how-to\n---",
-  run(page, _ctx, report) {
-    if (!page.type) report({ line: 1, column: 1 }, "Page has no type. Add type: how-to, concept, reference or another Norma page type to the frontmatter.");
+  run(pages, _ctx, report) {
+    if (pages.length === 0) return;
+    if (pages.every((p) => !p.type)) {
+      report(null, undefined, "No page declares a type. Add type: how-to, concept, reference or another Norma page type to each page's frontmatter to turn on the template checks, or set NL-PT002: off.");
+      return;
+    }
+    for (const page of pages) {
+      if (!page.type) report(page.rel, { line: 1, column: 1 }, "Page has no type. Add type: how-to, concept, reference or another Norma page type to the frontmatter.");
+    }
   },
 };
 
@@ -582,7 +589,7 @@ export const tokenBudget: PageRule = {
   },
 };
 
-export const structureRules: PageRule[] = [
+export const structureRules: Rule[] = [
   pageType,
   titleForm,
   ingTitle,

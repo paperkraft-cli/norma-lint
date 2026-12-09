@@ -6,6 +6,9 @@ Norma Lint follows semantic versioning. Rule IDs are never reused, and the JSON 
 
 Adds page structure, cross-page and llms.txt checks: all five areas of the free scope are now covered.
 
+- `--format github` writes GitHub Actions annotations, so findings show on the changed lines of a pull request.
+- `norma-lint init --update` refreshes the lists and templates in `.norma/` after an upgrade. It replaces only files that were not edited, lists the ones it kept, and never touches `norma.yaml`, `vocab/` or `ignore.txt`. `--overwrite` replaces edited files too.
+- NL-PT002 reports once for the site when no page declares a type, in place of one finding per page.
 - `--format line` prints one finding per line as `file:line:column: severity: message [rule]`, so terminals and editors can link each finding.
 - Naming files on the command line (`norma-lint lint docs/a.md`) still reads the rest of the site, so cross-page rules judge against every page; findings are reported for the named files only.
 - Faster: each word list is matched in one pass, spelling verdicts are kept for the whole run, and sentence-start checks no longer rescan the text. 1,156 files take about 7 s; 1,000 typical pages take about 1 s.

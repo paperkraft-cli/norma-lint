@@ -1,6 +1,6 @@
 # Norma Lint
 
-Norma Lint checks documentation against [Norma, the Paperkraft Docs Standard](#about-norma). It reads Markdown and MDX files and reports what breaks the standard, with the line, the column and the Norma section behind each finding.
+Norma Lint checks documentation against [Norma](#about-norma), a standard for product documentation. It reads Markdown and MDX files and reports what breaks the standard, with the line, the column and the Norma section behind each finding.
 
 Linting runs offline. It uses no AI and sends nothing over the network, so the same files always give the same result.
 
@@ -50,6 +50,7 @@ docs/guides/rotate-keys.md
 |---|---|
 | `-f, --format line` | One finding per line as `file:line:column`, which terminals and editors turn into links |
 | `-f, --format json` | Machine-readable output |
+| `-f, --format github` | Annotations on a pull request's changed lines, in GitHub Actions |
 | `--min-level <level>` | Lowest level to show: `error`, `warning` or `suggestion`. Default: `warning` |
 | `--max-warnings <n>` | Fail when there are more warnings than this |
 | `-c, --config <dir>` | Use a `.norma` folder somewhere else |
@@ -134,6 +135,36 @@ This line is not checked.
 
 In MDX, use `{/* norma off NL-W003 */}`.
 
+## Run it on pull requests
+
+Add a workflow to the docs repository. `--format github` shows each finding on the changed lines of the pull request:
+
+```yaml
+name: Docs lint
+on: pull_request
+jobs:
+  norma-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx -y @paperkraft-cli/norma-lint@latest lint --format github
+```
+
+The check fails when there are errors. Add `--max-warnings 0` to fail on warnings as well.
+
+## Upgrade
+
+After you install a newer version, refresh the word lists and templates in `.norma/`:
+
+```bash
+npx norma-lint init --update
+```
+
+It replaces only the files you have not edited, and never touches `norma.yaml`, `vocab/` or `ignore.txt`. It lists any file it kept.
+
 ## How it differs from Vale
 
 [Vale](https://vale.sh) checks prose one file at a time, against a style you install. Norma Lint ships with Norma's rules. `norma-lint init` gives a working setup without a style package, and each finding names the Norma section behind it.
@@ -144,7 +175,7 @@ Teams can run both.
 
 ## About Norma
 
-Norma is a documentation standard by Paperkraft. It sets out what type each page is, how it is shaped and how it is written. It has two style profiles:
+Norma is a documentation standard. It sets out what type each page is, how it is shaped and how it is written. It has two style profiles:
 
 - G, based on the Google developer documentation style guide.
 - M, based on the Microsoft Writing Style Guide.

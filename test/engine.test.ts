@@ -102,3 +102,31 @@ describe("line format", () => {
     );
   });
 });
+
+describe("github format", () => {
+  it("writes workflow commands with escaped text and paths from the workspace", async () => {
+    const { formatGithub } = await import("../src/report/github.js");
+    const { loadConfig } = await import("../src/config.js");
+    const config = loadConfig(import.meta.dirname);
+    config.root = "/repo/site";
+    const finding = { rule: "NL-W004", also: ["NL-X1"], check: "W4", area: "prose" as const, severity: "suggestion" as const, file: "docs/a.md", line: 3, column: 7, message: "100% sure:\nfix, it", section: "7" };
+    const site = { ...finding, file: null, severity: "error" as const, also: [] };
+    const out = formatGithub({ findings: [finding, site], files: 1, hidden: { error: 0, warning: 0, suggestion: 0 } }, config, "/repo");
+    expect(out.split("\n")).toEqual([
+      "::notice file=site/docs/a.md,line=3,col=7,title=NL-W004%2C NL-X1::100%25 sure:%0Afix, it",
+      "::error title=NL-W004::100%25 sure:%0Afix, it",
+    ]);
+  });
+});
+
+describe("NL-PT002 on a site with no types", () => {
+  it("reports once for the site, not once per page", () => {
+    const findings = lintFiles({ "a.md": page("Text."), "b.md": page("Text."), "c.md": page("Text.") }).filter((f) => f.rule === "NL-PT002");
+    expect(findings).toHaveLength(1);
+    expect(findings[0].file).toBeNull();
+  });
+  it("reports each untyped page once some pages declare a type", () => {
+    const findings = lintFiles({ "a.md": page("Text.", "title: A\ntype: concept"), "b.md": page("Text."), "c.md": page("Text.") }).filter((f) => f.rule === "NL-PT002");
+    expect(findings.map((f) => f.file)).toEqual(["docs/b.md", "docs/c.md"]);
+  });
+});
