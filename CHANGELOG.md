@@ -2,14 +2,18 @@
 
 Norma Lint follows semantic versioning. Rule IDs are never reused, and the JSON output only gains fields within a major version.
 
-## 0.2.0 (9 December 2026)
-
-Adds page structure, cross-page and llms.txt checks: all five areas of the free scope are now covered.
+## 0.2.1 (9 December 2026)
 
 - `--format github` writes GitHub Actions annotations, so findings show on the changed lines of a pull request.
 - `norma-lint init --update` refreshes the lists and templates in `.norma/` after an upgrade. It replaces only files that were not edited, lists the ones it kept, and never touches `norma.yaml`, `vocab/` or `ignore.txt`. `--overwrite` replaces edited files too.
 - NL-PT002 reports once for the site when no page declares a type, in place of one finding per page.
 - `--format line` prints one finding per line as `file:line:column: severity: message [rule]`, so terminals and editors can link each finding.
+- The package description, README and CLI help describe Norma without the company name.
+
+## 0.2.0 (9 December 2026)
+
+Adds page structure, cross-page and llms.txt checks: all five areas of the free scope are now covered.
+
 - Naming files on the command line (`norma-lint lint docs/a.md`) still reads the rest of the site, so cross-page rules judge against every page; findings are reported for the named files only.
 - Faster: each word list is matched in one pass, spelling verdicts are kept for the whole run, and sentence-start checks no longer rescan the text. 1,156 files take about 7 s; 1,000 typical pages take about 1 s.
 - Fixed: a `<video>` written on one line in Markdown was not checked for captions; "Before you begin:" with a colon was not seen as the prerequisites section; overlapping list entries such as "please" and "please note" were reported twice.
