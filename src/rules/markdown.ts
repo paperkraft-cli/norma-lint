@@ -338,6 +338,35 @@ export const videoCaptions: PageRule = {
   },
 };
 
+export const conflictMarkers: PageRule = {
+  scope: "page",
+  id: "NL-I006-2",
+  check: "I6",
+  area: "markdown",
+  severity: "error",
+  profiles: [...both],
+  section: "21.1",
+  title: "No leftover merge-conflict markers",
+  detects: "Git merge-conflict markers left in a page: a line starting with <<<<<<<, with ======= and >>>>>>> lines after it.",
+  notFlagged: "Markers inside a fenced code block, where a page shows what a conflict looks like. A ======= line on its own, which can underline a heading.",
+  bad: "<<<<<<< HEAD\nKeys expire after 90 days.\n=======\nKeys expire after 30 days.\n>>>>>>> main",
+  good: "Keys expire after 90 days.",
+  run(page, _ctx, report) {
+    let fence: string | null = null;
+    page.lines.forEach((line, i) => {
+      const f = line.match(/^\s*(`{3,}|~{3,})/);
+      if (f) {
+        if (fence === null) fence = f[1];
+        else if (f[1][0] === fence[0] && f[1].length >= fence.length) fence = null;
+        return;
+      }
+      if (fence === null && /^<{7}(\s|$)/.test(line)) {
+        report({ line: i + 1, column: 1 }, "Merge-conflict marker left in the page. Resolve the conflict and remove the <<<<<<<, ======= and >>>>>>> lines.");
+      }
+    });
+  },
+};
+
 export const markdownRules: PageRule[] = [
   headingMarkup,
   codeLanguage,
@@ -349,4 +378,5 @@ export const markdownRules: PageRule[] = [
   imageAlt,
   tableHeaders,
   videoCaptions,
+  conflictMarkers,
 ];

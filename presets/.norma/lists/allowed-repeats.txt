@@ -1,0 +1,4 @@
+# Words that may correctly appear twice in a row (NL-S001-8).
+that
+had
+can

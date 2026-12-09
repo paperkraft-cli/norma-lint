@@ -255,3 +255,21 @@ describe("fixes from a run on the Docusaurus docs", () => {
     expect(run("NL-C002", page("## Tabs\n\n```mdx-code-block\n<Tabs>\n```"))).toEqual([]);
   });
 });
+
+describe("NL-I006-2 merge-conflict markers", () => {
+  const conflict = "<<<<<<< HEAD\nKeys expire after 90 days.\n=======\nKeys expire after 30 days.\n>>>>>>> main";
+  it.each([
+    ["a conflict block", conflict],
+    ["a marker with a branch name", "<<<<<<< feature/keys\nText."],
+    ["a bare marker", "Intro.\n\n<<<<<<<\nText."],
+  ])("flags %s", (_, md) => {
+    expect(run("NL-I006-2", page(md)).length).toBeGreaterThan(0);
+  });
+  it.each([
+    ["a conflict shown in a code block", "Git shows this:\n\n```text\n" + conflict + "\n```"],
+    ["a setext heading underline", "Title\n======="],
+    ["six angle brackets", "<<<<<< not a marker"],
+  ])("does not flag %s", (_, md) => {
+    expect(run("NL-I006-2", page(md))).toEqual([]);
+  });
+});

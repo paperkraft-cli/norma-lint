@@ -667,6 +667,51 @@ export const valueInImage: PageRule = {
   },
 };
 
+export const aiTells: PageRule = {
+  scope: "page",
+  id: "NL-W004-4",
+  check: "W4",
+  area: "prose",
+  severity: "suggestion",
+  profiles: both,
+  section: "3.2",
+  title: "No phrases that read as machine-written",
+  detects: 'Phrases from lists/ai-tells.txt that make docs read as generated: "delve into", "it\'s important to note", "in today\'s fast-paced", "a testament to".',
+  notFlagged: "Code, bold and quoted text. Edit the list to fit your docs.",
+  bad: "It's important to note that webhooks let you delve into your events.",
+  good: "Webhooks send each event to your server.",
+  run(page, ctx, report) {
+    const segs = pageSegments(page);
+    for (const phrase of ctx.config.lists.words("lists/ai-tells.txt")) {
+      eachMatch(segs, ctx, phrasePattern(phrase), (m, s) => {
+        report(at(s, m.index!), `${quote(m[0])} reads as machine-written. Say the fact plainly.`);
+      });
+    }
+  },
+};
+
+export const repeatedWords: PageRule = {
+  scope: "page",
+  id: "NL-S001-8",
+  check: "S1",
+  area: "prose",
+  severity: "warning",
+  profiles: both,
+  section: "4",
+  title: "No repeated words",
+  detects: 'The same word twice in a row, such as "the the", including across a line break.',
+  notFlagged: 'Words in lists/allowed-repeats.txt ("that that", "had had"). Numbers. Code, bold and quoted text.',
+  bad: "Copy the the key.",
+  good: "Copy the key.",
+  run(page, ctx, report) {
+    const allowed = new Set(ctx.config.lists.words("lists/allowed-repeats.txt").map((w) => w.toLowerCase()));
+    eachMatch(pageSegments(page), ctx, /(?<![\p{L}\p{N}'-])(\p{L}+)\s+\1(?![\p{L}\p{N}'-])/giu, (m, s) => {
+      if (allowed.has(m[1].toLowerCase())) return;
+      report(at(s, m.index!), `"${m[1]}" is repeated. Remove one.`);
+    });
+  },
+};
+
 export const proseRules: PageRule[] = [
   voice,
   passive,
@@ -686,5 +731,7 @@ export const proseRules: PageRule[] = [
   positionalStrong,
   positionalWeak,
   valueInImage,
+  aiTells,
+  repeatedWords,
 ];
 

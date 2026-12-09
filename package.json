@@ -1,6 +1,6 @@
 {
   "name": "@paperkraft-cli/norma-lint",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Norma Lint: a deterministic linter for documentation. Checks prose, Markdown, page structure, cross-page consistency and llms.txt against Norma, the Paperkraft Docs Standard.",
   "license": "MIT",
   "author": "Paperkraft",

@@ -273,3 +273,19 @@ describe("NL-T003-3 heading case", () => {
     expect(run("NL-T003-3", page("## Use Acme Cloud"), { tweak })).toEqual([]);
   });
 });
+
+describe("NL-W004-4 AI tells", () => {
+  cases(
+    "NL-W004-4",
+    ["It's important to note that keys expire.", "Let's delve into webhooks.", "In today's fast-paced world, docs matter.", "This is a testament to the team."],
+    ["Keys expire after 90 days.", "Dive bars are closed.", 'The button says "Deep dive".', "Run `delve` to debug Go."],
+  );
+});
+
+describe("NL-S001-8 repeated words", () => {
+  cases(
+    "NL-S001-8",
+    ["Copy the the key.", "Open Settings and and click Save.", "Copy the\nthe key.", "The The key."],
+    ["Copy the key.", "He said that that was fine.", "Version 2 2 is out.", "Run `echo the the`."],
+  );
+});
