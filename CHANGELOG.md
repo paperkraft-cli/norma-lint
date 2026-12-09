@@ -2,6 +2,12 @@
 
 Norma Lint follows semantic versioning. Rule IDs are never reused, and the JSON output only gains fields within a major version.
 
+## Unreleased
+
+- Checks against Norma 1.7. New `.norma/` folders say `standard: "1.7"`, and the report footer shows the version from the config.
+- NL-S001-7 no longer flags a word that starts a hyphenated file name, such as "llms" in `llms-full.txt`.
+- The built-in tech words now include outdent, standup, subtask and workstream.
+
 ## 0.2.1 (9 December 2026)
 
 - `--format github` writes GitHub Actions annotations, so findings show on the changed lines of a pull request.

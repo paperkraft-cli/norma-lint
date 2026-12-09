@@ -6,7 +6,7 @@ import { Lists } from "./lists.js";
 import type { Area, Profile, Severity } from "./types.js";
 
 export const PRESET_DIR = fileURLToPath(new URL("../presets/.norma", import.meta.url));
-export const NORMA_VERSION = "1.6";
+export const NORMA_VERSION = "1.7";
 
 const AREAS: Area[] = ["prose", "markdown", "structure", "consistency", "llms"];
 const LEVELS = ["off", "suggestion", "warning", "error"] as const;

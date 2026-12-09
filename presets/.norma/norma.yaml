@@ -1,5 +1,5 @@
 # Norma Lint configuration. Lives in .norma/norma.yaml; found by searching upward from the working directory.
-standard: "1.6"
+standard: "1.7"
 style_profile: G              # G | M
 product_name: ""              # used by NL-T002-4 and sentence-case checks
 platform: ""                  # docusaurus | mintlify | other; mintlify renders the frontmatter title as an h1

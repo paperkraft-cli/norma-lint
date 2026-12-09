@@ -225,3 +225,10 @@ subtag
 subtags
 viewport
 uppercase
+outdent
+standup
+standups
+subtask
+subtasks
+workstream
+workstreams

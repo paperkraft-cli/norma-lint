@@ -41,7 +41,7 @@ docs/guides/rotate-keys.md
   13:5  warning  Link text "here" does not say where it goes.                   NL-W006, NL-AC012 (5.12)
 
 ✖ 1 error · 2 warnings · 0 suggestions in 1 file (0.1 s)
-  Profile G · Norma 1.6 · Run "norma-lint explain NL-W004" for details
+  Profile G · Norma 1.7 · Run "norma-lint explain NL-W004" for details
 ```
 
 `norma` works as a short alias for `norma-lint`.

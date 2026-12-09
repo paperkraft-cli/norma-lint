@@ -24,6 +24,8 @@ describe("NL-S001-7 spelling", () => {
     ["bold and quoted labels", 'Click **Recieve** or "Teh".'],
     ["plurals of known words", "Validate the schemas in all viewports."],
     ["a URL", "See https://example.com/recieve."],
+    ["a hyphenated file name", "Publish llms-full.txt and recieve-me.md next to llms.txt."],
+    ["work-tracking words", "Each subtask in the workstream comes up at standup; outdent it to move it up a level."],
   ])("does not flag %s", (_, md) => {
     expect(run("NL-S001-7", page(md))).toEqual([]);
   });

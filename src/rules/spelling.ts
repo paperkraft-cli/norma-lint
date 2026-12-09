@@ -129,7 +129,7 @@ function verdictsFor(check: object): Map<string, string | null> {
 const WORD = /\p{L}[\p{L}'’]*/gu;
 /** Characters next to a word that mark a file name, path, domain, handle or identifier. */
 const CODEY_BEFORE = /[./_@:\\#$<{[\d-]$/;
-const CODEY_AFTER = /^(:\/\/|[/_@\\\d({]|\.\p{L}|-\p{L}*\d)/u;
+const CODEY_AFTER = /^(:\/\/|[/_@\\\d({]|\.\p{L}|-\p{L}*\d|-[\p{L}\d-]*\.\p{L})/u;
 
 export const spelling: PageRule = {
   scope: "page",
@@ -195,7 +195,7 @@ export const spelling: PageRule = {
         const from = m.index!;
         const to = from + m[0].length;
         if (word.length < 3 || !/^\p{Ll}+(['’]\p{Ll}+)?$/u.test(word)) continue;
-        if (CODEY_BEFORE.test(s.text.slice(Math.max(0, from - 1), from)) || CODEY_AFTER.test(s.text.slice(to, to + 3))) continue;
+        if (CODEY_BEFORE.test(s.text.slice(Math.max(0, from - 1), from)) || CODEY_AFTER.test(s.text.slice(to, to + 40))) continue;
         if (s.text.slice(from - 1, from) === OPAQUE || s.isProtected(from, to)) continue;
         word = word.replace(/’/g, "'");
         checked++;
