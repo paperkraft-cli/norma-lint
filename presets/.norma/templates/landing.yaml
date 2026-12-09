@@ -1,4 +1,4 @@
-type: landing              # Norma 16.2, 25.7
+type: landing
 variants:
   L1: {sections: ["Get started", {heading: "In this section", last: true}]}
   L2: {sections: ["Choose your approach", {heading: "In this section", last: true}]}

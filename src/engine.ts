@@ -12,7 +12,7 @@ export interface LintResult {
 }
 
 /** The finding reported when a file cannot be parsed. Every other rule skips that file. */
-export const PARSE_RULE = { id: "NL-I006", check: "I6", section: "21.1" };
+export const PARSE_RULE = { id: "NL-I006" };
 
 /**
  * `context` is the rest of the site, read so that cross-page rules see every page
@@ -33,14 +33,12 @@ export function lint(files: string[], config: Config, rules: Rule[], sources?: M
       findings.push({
         rule: PARSE_RULE.id,
         also: [],
-        check: PARSE_RULE.check,
         area: "markdown",
         severity: "error",
         file: rel,
         line: result.line,
         column: result.column,
         message: `File could not be parsed: ${result.reason}`,
-        section: PARSE_RULE.section,
       });
       continue;
     }
@@ -64,14 +62,12 @@ export function lint(files: string[], config: Config, rules: Rule[], sources?: M
       findings.push({
         rule: rule.id,
         also: ids.slice(1),
-        check: rule.check,
         area: rule.area,
         severity,
         file,
         line,
         column: at?.column ?? 1,
         message,
-        section: rule.section,
       });
     };
 
@@ -79,14 +75,12 @@ export function lint(files: string[], config: Config, rules: Rule[], sources?: M
       findings.push({
         rule: "NL-I000",
         also: [],
-        check: "",
         area: rule.area,
         severity: "error",
         file,
         line: 1,
         column: 1,
         message: `${rule.id} failed on this file: ${(err as Error).message}. Please report it.`,
-        section: "",
       });
     if (rule.scope === "page") {
       for (const page of pages) {

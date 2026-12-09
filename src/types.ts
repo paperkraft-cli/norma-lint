@@ -13,9 +13,8 @@ export interface Position {
 
 export interface Finding {
   rule: string;
-  /** Other rule IDs that report the same fault against another Norma check. */
+  /** Other rule IDs that report the same fault for a related fault. */
   also: string[];
-  check: string;
   area: Area;
   severity: Severity;
   /** Path relative to the project root, or null for a site-wide finding. */
@@ -23,7 +22,6 @@ export interface Finding {
   line: number;
   column: number;
   message: string;
-  section: string;
 }
 
 export interface Page {
@@ -50,17 +48,15 @@ export interface ParseFailure {
 
 export interface RuleMeta {
   id: string;
-  check: string;
   area: Area;
   severity: Severity;
   profiles: Profile[];
-  section: string;
   title: string;
   detects: string;
   notFlagged: string;
   bad: string;
   good: string;
-  also?: { id: string; check: string }[];
+  also?: { id: string }[];
 }
 
 export interface Report {

@@ -1,4 +1,4 @@
-# Line starts that are prompts in shell blocks (C1). Regular expressions.
+# Line starts that are prompts in shell blocks. Regular expressions.
 ^\$ 
 ^% 
 ^PS> 

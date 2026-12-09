@@ -18,11 +18,9 @@ function plural(n: number, one: string, many = `${one}s`) {
 export const duplicates: SiteRule = {
   scope: "site",
   id: "NL-D001",
-  check: "D1",
   area: "consistency",
   severity: "warning",
   profiles: both,
-  section: "23.3",
   title: "Titles and descriptions are unique",
   detects: "Two or more pages with the same title, or the same description. Search results and AI tools cannot tell them apart.",
   notFlagged: "Pages in .norma/ignore.txt, such as versioned copies.",
@@ -74,11 +72,9 @@ function fromRoot(url: string, index: ReturnType<typeof indexRoutes>) {
 export const brokenLinks: SiteRule = {
   scope: "site",
   id: "NL-X007-2",
-  check: "X7",
   area: "consistency",
   severity: "warning",
   profiles: both,
-  section: "26",
   title: "Internal links point to pages that exist",
   detects:
     "A link, or an href on a component such as <Card>, that points to a page of this site that is not among the files checked. Relative links resolve from the page's folder; absolute links from the site root (docs_dir and links.base_path in norma.yaml).",
@@ -103,11 +99,9 @@ export const brokenLinks: SiteRule = {
 export const orphans: SiteRule = {
   scope: "site",
   id: "NL-X007",
-  check: "X7",
   area: "consistency",
   severity: "suggestion",
   profiles: both,
-  section: "26",
   title: "Every page is linked from another page",
   detects: "A page that no other page links to in its body. Readers who arrive from search have no way on to it, and it may be forgotten.",
   notFlagged: "The home page, and pages listed in entry_pages in norma.yaml. Links from the sidebar are not read, so this rule is a suggestion.",
@@ -166,11 +160,9 @@ interface ParallelGroup {
 export const parallelGroups: SiteRule = {
   scope: "site",
   id: "NL-X005",
-  check: "X5",
   area: "consistency",
   severity: "warning",
   profiles: both,
-  section: "13.3",
   title: "Parallel pages share their sections",
   detects:
     "A page in a parallel_groups entry of norma.yaml whose h2 sections differ from the group's: an explicit section list, or the first page of the group (sections: from_first).",
@@ -199,11 +191,9 @@ export const parallelGroups: SiteRule = {
 export const siblingPages: SiteRule = {
   scope: "site",
   id: "NL-X005-3",
-  check: "X5",
   area: "consistency",
   severity: "suggestion",
   profiles: both,
-  section: "13.3",
   title: "Sibling pages of one type share their sections",
   detects:
     "When parallel_groups is not set: among three or more pages of the same type in one folder, a page whose h2 sections differ from the folder's most common set.",
@@ -242,11 +232,9 @@ const termKey = (s: string) => s.toLowerCase().replace(/[\s-]+/g, "");
 export const termTotals: SiteRule = {
   scope: "site",
   id: "NL-X008",
-  check: "X8",
   area: "consistency",
   severity: "warning",
   profiles: both,
-  section: "7",
   title: "Preferred terms across the site",
   detects: "A summary for the site: how many pages use a variant that vocab/terms.yaml replaces, per term. Each use is reported on its page by NL-W003.",
   notFlagged: "Sites with no preferred terms.",
@@ -269,11 +257,9 @@ export const termTotals: SiteRule = {
 export const termVariants: SiteRule = {
   scope: "site",
   id: "NL-X008-2",
-  check: "X8",
   area: "consistency",
   severity: "suggestion",
   profiles: both,
-  section: "7",
   title: "One spelling per term across pages",
   detects:
     'Two or more spellings of the same two-word term across the site that differ only in case, hyphen or space ("API key", "api key", "API-key"; "sign-in", "sign in"), each used at least twice, when the term is not in vocab/terms.yaml.',
@@ -345,11 +331,9 @@ export const termVariants: SiteRule = {
 export const repeatedText: SiteRule = {
   scope: "site",
   id: "NL-X006",
-  check: "X6",
   area: "consistency",
   severity: "suggestion",
   profiles: both,
-  section: "2.5",
   title: "One fact, one place",
   detects: "The same paragraph of 25 words or more, or the same numbered list of three items or more, on two or more pages.",
   notFlagged: "Text inside code blocks. Short notices and shared snippets under 25 words.",

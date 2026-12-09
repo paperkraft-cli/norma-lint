@@ -1,6 +1,6 @@
 # Norma Lint
 
-Norma Lint checks documentation against [Norma](#about-norma), a standard for product documentation. It reads Markdown and MDX files and reports what breaks the standard, with the line, the column and the Norma section behind each finding.
+Norma Lint checks documentation against [Norma](#about-norma), a standard for product documentation. It reads Markdown and MDX files and reports what breaks the standard, with the line and column of each finding.
 
 Linting runs offline. It uses no AI and sends nothing over the network, so the same files always give the same result.
 
@@ -167,9 +167,9 @@ It replaces only the files you have not edited, and never touches `norma.yaml`, 
 
 ## How it differs from Vale
 
-[Vale](https://vale.sh) checks prose one file at a time, against a style you install. Norma Lint ships with Norma's rules. `norma-lint init` gives a working setup without a style package, and each finding names the Norma section behind it.
+[Vale](https://vale.sh) checks prose one file at a time, against a style you install. Norma Lint ships with its rules built in, so `norma-lint init` gives a working setup without a style package.
 
-Later releases check the docs set as a whole. They check whether each page has the shape its type needs, and whether pages agree with each other and with llms.txt.
+It also checks the docs set as a whole: whether each page has the shape its type needs, and whether pages agree with each other and with llms.txt.
 
 Teams can run both.
 

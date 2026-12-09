@@ -1,4 +1,4 @@
-# Code block languages treated as shell for prompt checks (C1).
+# Code block languages treated as shell for prompt checks.
 sh
 bash
 shell

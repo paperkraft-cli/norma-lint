@@ -1,4 +1,4 @@
-# Components that hide content (A1).
+# Components that hide content.
 Tabs
 TabItem
 Tab

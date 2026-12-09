@@ -1,4 +1,4 @@
-type: troubleshooting      # Norma 9.4, 25.2
+type: troubleshooting
 title_form: "Troubleshoot <area>"
 variants:
   T1: {entry: {heading: "<error or symptom>", labels: ["**Cause:**", "**Fix:**"], optional_labels: ["**Verify:**"]}, last: "Still stuck?"}

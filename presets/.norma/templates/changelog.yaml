@@ -1,4 +1,4 @@
-type: changelog            # Norma 9.10, 25.8
+type: changelog
 variants:
   K1: {entry: {heading: "<YYYY-MM-DD>: <what changed>"}}
   K2: {groups: ["Added", "Changed", "Deprecated", "Removed", "Fixed"]}

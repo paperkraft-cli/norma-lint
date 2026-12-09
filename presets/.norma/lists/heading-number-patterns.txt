@@ -1,4 +1,4 @@
-# Heading starts that number a sequence (T3). Regular expressions.
+# Heading starts that number a sequence. Regular expressions.
 ^\d+[.)] 
 ^Step \d+
 ^Part \d+

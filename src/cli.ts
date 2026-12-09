@@ -99,12 +99,11 @@ program
       process.exitCode = EXIT.failure;
       return;
     }
-    const checks = [rule.check, ...(rule.also ?? []).map((a) => a.check)].join(", ");
     const indent = (s: string) => s.split("\n").map((l) => `     ${l}`).join("\n");
     console.log(
       [
         `${pc.bold(rule.id)}  ${rule.title}`,
-        pc.dim(`${rule.severity} · profiles ${rule.profiles.join(", ")} · ${rule.area} · Norma check ${checks} · Section ${rule.section}`),
+        pc.dim(`${rule.severity} · profiles ${rule.profiles.join(", ")} · ${rule.area}`),
         "",
         rule.detects,
         "",

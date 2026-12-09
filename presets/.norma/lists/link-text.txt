@@ -1,4 +1,4 @@
-# Link text that does not say where it goes (Norma 5.12, W6, AC12).
+# Link text that does not say where it goes.
 here
 click here
 this page

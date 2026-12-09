@@ -12,7 +12,7 @@ const COLOR: Record<Severity, (s: string) => string> = {
 
 function ruleLabel(f: Finding): string {
   const ids = [f.rule, ...f.also].join(", ");
-  return pc.dim(`${ids} (${f.section})`);
+  return pc.dim(ids);
 }
 
 export function formatText(result: LintResult, config: Config, seconds: number): string {

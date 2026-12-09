@@ -1,3 +1,3 @@
-type: overview             # Norma 9.8, 25.7
+type: overview
 variants:
   default: {sections: ["What you can do", {heading: "Learn more", last: true}]}

@@ -7,6 +7,8 @@ Norma Lint follows semantic versioning. Rule IDs are never reused, and the JSON 
 - Checks against Norma 1.7. New `.norma/` folders say `standard: "1.7"`, and the report footer shows the version from the config.
 - NL-S001-7 no longer flags a word that starts a hyphenated file name, such as "llms" in `llms-full.txt`.
 - The built-in tech words now include outdent, standup, subtask and workstream.
+- `norma-lint explain`, the text report and the JSON output no longer show the standard's check and section numbers. JSON findings drop the `check` and `section` fields.
+- The default word lists and templates no longer cite section numbers in their comments. `init --update` refreshes them unless you edited them.
 
 ## 0.2.1 (9 December 2026)
 
@@ -44,4 +46,4 @@ First release. Checks Markdown and MDX files against Norma 1.6.
 - Prose rules: NL-W001, NL-W001-2, NL-T003-3, NL-W002, NL-W003, NL-W004, NL-W004-2, NL-W004-3, NL-W005, NL-W006, NL-W007, NL-S001, NL-S001-2, NL-S001-3, NL-S001-4, NL-A002, NL-A002-2, NL-D009-2.
 - Spelling and contractions: NL-S001-5 (no contractions when `language.contractions: off`), NL-S001-6 (contractions used consistently), NL-S001-7 (spelling, offline, with Hunspell dictionaries for en-US and en-GB, `lists/tech-words.txt`, `lists/tech-acronyms.txt` and `vocab/accept.txt`). A page that looks like it is not in English is reported once instead of word by word.
 
-Page structure, cross-page and llms.txt rules come in later releases. See ROADMAP.md.
+Page structure, cross-page and llms.txt rules come in later releases.

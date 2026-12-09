@@ -1,4 +1,4 @@
-# Banned words (Norma 7, 14.4, quick card 22). severity: warning (NL-W004) or suggestion (NL-W004-2).
+# Banned words. severity: warning (NL-W004) or suggestion (NL-W004-2).
 shared:
   please: {use: "(delete)", severity: warning}
   "please note": {use: "(delete)", severity: warning}

@@ -1,4 +1,4 @@
-# Alt text that describes nothing (AC11).
+# Alt text that describes nothing.
 image
 img
 picture

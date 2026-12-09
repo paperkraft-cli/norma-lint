@@ -1,4 +1,4 @@
-type: concept              # Norma 9.7, 25.5
+type: concept
 title_form: noun-phrase
 variants:
   C1: {sections: ["How <it> works", "Why <it> works this way", "When to use <it>", "What <it> is not", {heading: "Related", last: true}], optional: ["Why <it> works this way", "What <it> is not"]}

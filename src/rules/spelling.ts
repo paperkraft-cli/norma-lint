@@ -21,11 +21,9 @@ function contractionPairs(ctx: RuleContext): [string, string][] {
 export const noContractions: PageRule = {
   scope: "page",
   id: "NL-S001-5",
-  check: "S1",
   area: "prose",
   severity: "warning",
   profiles: both,
-  section: "B",
   title: "No contractions in docs for translation",
   detects: "A contraction from lists/contractions.tsv, when norma.yaml sets language.contractions: off (for docs that are translated).",
   notFlagged: "Anything, when contractions are on (the default). Code, bold and quoted text.",
@@ -49,11 +47,9 @@ export const noContractions: PageRule = {
 export const contractionStyle: PageRule = {
   scope: "page",
   id: "NL-S001-6",
-  check: "S1",
   area: "prose",
   severity: "suggestion",
   profiles: both,
-  section: "B",
   title: "Contractions used consistently",
   detects:
     'Profile M: a spelled-out form that has a common contraction ("do not" for "don\'t"). Profile G: a spelled-out form on a page that also uses its contraction.',
@@ -134,11 +130,9 @@ const CODEY_AFTER = /^(:\/\/|[/_@\\\d({]|\.\p{L}|-\p{L}*\d|-[\p{L}\d-]*\.\p{L
 export const spelling: PageRule = {
   scope: "page",
   id: "NL-S001-7",
-  check: "S1",
   area: "prose",
   severity: "warning",
   profiles: both,
-  section: "B.1",
   title: "Spelling",
   detects:
     'A lowercase word that is not in the English dictionary for language.spelling (en-US or en-GB), lists/tech-words.txt or vocab/accept.txt. A word written in the wrong case for an acronym ("api" for "API").',

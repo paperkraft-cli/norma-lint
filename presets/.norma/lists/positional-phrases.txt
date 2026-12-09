@@ -1,4 +1,4 @@
-# Positional references (A2). 'strong' lines are warnings; others are suggestions.
+# Positional references. 'strong' lines are warnings; others are suggestions.
 strong: as mentioned above
 strong: as mentioned below
 strong: see above

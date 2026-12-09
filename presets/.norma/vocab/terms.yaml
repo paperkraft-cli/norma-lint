@@ -1,4 +1,4 @@
-# One term per thing (Norma 7, W3, X8).
+# One term per thing.
 preferred:                    # preferred term: [variants to flag]
   sign in: ["log in", "login (verb)"]
   # API key: ["api key", "API-key"]

@@ -168,11 +168,9 @@ function pageFor(ctx: RuleContext, pages: Page[], url: string): Page | undefined
 export const llmsTxtValid: SiteRule = {
   scope: "site",
   id: "NL-LLM001",
-  check: "D11",
   area: "llms",
   severity: "error",
   profiles: both,
-  section: "23.5",
   title: "llms.txt exists and parses",
   detects:
     'llms.txt missing when llms.enabled is true, or a file that does not follow the format: one H1, an optional > summary, H2 sections, and entries written "- [Title](url): description".',
@@ -194,11 +192,9 @@ export const llmsTxtValid: SiteRule = {
 export const llmsDeadEntries: SiteRule = {
   scope: "site",
   id: "NL-LLM002",
-  check: "D11",
   area: "llms",
   severity: "warning",
   profiles: both,
-  section: "23.5",
   title: "llms.txt entries point to pages",
   detects: "An llms.txt entry whose URL matches no page among the files checked, after removing the site address and llms.base_url.",
   notFlagged: "Entries in the Optional section that point to other sites.",
@@ -240,11 +236,9 @@ function compareKeys(a: string[], b: string[]): number {
 export const llmsOrder: SiteRule = {
   scope: "site",
   id: "NL-LLM003",
-  check: "NV17",
   area: "llms",
   severity: "warning",
   profiles: both,
-  section: "23.5",
   title: "llms.txt follows the docs order",
   detects:
     "llms.txt entries out of order, when llms.order is set. With llms.order: folders, pages follow the folder tree: index first, then sidebar_position or order, then file name. Or set llms.order to a list of paths in order.",
@@ -278,11 +272,9 @@ export const llmsOrder: SiteRule = {
 export const llmsCoverage: SiteRule = {
   scope: "site",
   id: "NL-D011",
-  check: "D11",
   area: "llms",
   severity: "warning",
   profiles: both,
-  section: "23.5",
   title: "Every page is in llms.txt with a description",
   detects: "A page that llms.txt does not list, or lists with no description.",
   notFlagged: "Pages in .norma/ignore.txt. Sites with no llms.txt when llms.enabled is auto.",
@@ -308,11 +300,9 @@ export const llmsCoverage: SiteRule = {
 export const llmsFullExists: SiteRule = {
   scope: "site",
   id: "NL-LLM010",
-  check: "D10",
   area: "llms",
   severity: "error",
   profiles: both,
-  section: "23.5",
   title: "llms-full.txt exists",
   detects: "llms-full.txt missing at llms.full when llms.full_enabled is true.",
   notFlagged: "Sites that do not publish llms-full.txt (full_enabled: auto or false).",
@@ -334,11 +324,9 @@ function fullPageFor(ctx: RuleContext, pages: Page[], fp: FullPage): Page | unde
 export const llmsSamePages: SiteRule = {
   scope: "site",
   id: "NL-LLM011",
-  check: "D11",
   area: "llms",
   severity: "error",
   profiles: both,
-  section: "23.5",
   title: "llms.txt and llms-full.txt list the same pages",
   detects:
     'A page in one file and not the other. Pages in llms-full.txt start at llms.page_marker (an H1 by default), with an optional "Source: <url>" line under it.',
@@ -368,11 +356,9 @@ export const llmsSamePages: SiteRule = {
 export const llmsFullOrder: SiteRule = {
   scope: "site",
   id: "NL-LLM012",
-  check: "NV17",
   area: "llms",
   severity: "warning",
   profiles: both,
-  section: "23.5",
   title: "llms-full.txt follows llms.txt order",
   detects: "Pages in llms-full.txt in a different order from llms.txt.",
   notFlagged: "Pages that are only in one of the files (NL-LLM011 reports them).",
@@ -404,11 +390,9 @@ const squash = (s: string) => s.toLowerCase().replace(/[`*_\\]/g, "").replace(/\
 export const llmsFullComplete: SiteRule = {
   scope: "site",
   id: "NL-LLM013",
-  check: "D10",
   area: "llms",
   severity: "warning",
   profiles: both,
-  section: "23.5",
   title: "llms-full.txt holds each page in full",
   detects: "A page in llms-full.txt that is missing a heading or a code block from its source file, or has them in a different order.",
   notFlagged: "Differences in spacing and Markdown escaping. Frontmatter, imports and component tags, which are not page text.",
@@ -476,11 +460,9 @@ const BLOCK_LINE = /^\s*([-*+]|\d+[.)]|#|\||>|<|`{3,}|~{3,}|!\[)/;
 export const llmsTruncation: SiteRule = {
   scope: "site",
   id: "NL-LLM014",
-  check: "D10",
   area: "llms",
   severity: "error",
   profiles: both,
-  section: "23.5",
   title: "Nothing in llms-full.txt is cut off",
   detects:
     'A page in llms-full.txt that ends mid-sentence when its source does not, or a truncation marker from lists/truncation-markers.txt ("[truncated]", "Content truncated", "..." alone on a line).',
@@ -516,11 +498,9 @@ const MDX_LEFTOVER = /^(import|export)\s|<[A-Z][A-Za-z0-9.]*[\s/>]|<\/[A-Z][A-Za
 export const llmsLeftoverMdx: SiteRule = {
   scope: "site",
   id: "NL-LLM015",
-  check: "D10",
   area: "llms",
   severity: "warning",
   profiles: both,
-  section: "23.5",
   title: "No leftover MDX in the llms files",
   detects: "Outside code, in llms.txt or llms-full.txt: import or export lines, component tags such as <Tabs> or <Card>, MDX comments, className= or style= attributes, and {expressions}.",
   notFlagged: "The same text inside code blocks or inline code. Lowercase HTML such as <br> or <details>.",
@@ -552,11 +532,9 @@ export const llmsLeftoverMdx: SiteRule = {
 export const llmsFences: SiteRule = {
   scope: "site",
   id: "NL-LLM016",
-  check: "D10",
   area: "llms",
   severity: "error",
   profiles: both,
-  section: "23.5",
   title: "Code fences in llms-full.txt are closed",
   detects: "A code fence in llms-full.txt that is not closed before the next page starts or the file ends.",
   notFlagged: "Fences that close with the same or a longer fence.",

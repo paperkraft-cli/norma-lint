@@ -1,4 +1,4 @@
-# -ing words allowed as the first word of a title (Norma 5.1). NL-T001-2.
+# -ing words allowed as the first word of a title. NL-T001-2.
 Billing
 Pricing
 Logging

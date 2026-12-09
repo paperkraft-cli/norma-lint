@@ -1,4 +1,4 @@
-# Openers that leave a section's subject unnamed (Norma 14.2, W7, D8). Owner decision: only these four.
+# Openers that leave a section's subject unnamed.
 It
 This
 These

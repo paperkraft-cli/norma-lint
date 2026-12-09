@@ -109,7 +109,7 @@ describe("github format", () => {
     const { loadConfig } = await import("../src/config.js");
     const config = loadConfig(import.meta.dirname);
     config.root = "/repo/site";
-    const finding = { rule: "NL-W004", also: ["NL-X1"], check: "W4", area: "prose" as const, severity: "suggestion" as const, file: "docs/a.md", line: 3, column: 7, message: "100% sure:\nfix, it", section: "7" };
+    const finding = { rule: "NL-W004", also: ["NL-X1"], area: "prose" as const, severity: "suggestion" as const, file: "docs/a.md", line: 3, column: 7, message: "100% sure:\nfix, it" };
     const site = { ...finding, file: null, severity: "error" as const, also: [] };
     const out = formatGithub({ findings: [finding, site], files: 1, hidden: { error: 0, warning: 0, suggestion: 0 } }, config, "/repo");
     expect(out.split("\n")).toEqual([

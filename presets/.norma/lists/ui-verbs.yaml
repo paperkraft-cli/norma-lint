@@ -1,4 +1,4 @@
-# UI verbs (Norma 5.6, W2). not: words to flag; use: what to write.
+# UI verbs. not: words to flag; use: what to write.
 G:
   "click on": {use: click}
   hit: {use: click}
