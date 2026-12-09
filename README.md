@@ -63,14 +63,11 @@ Run `norma-lint rules` for the full list.
 |---|---|
 | Prose | Spelling, banned and caution words, preferred terms, UI verbs per style profile, passive voice, title-case headings, contractions, praise and exclamation marks, sentence length, link text, dashes, dates that read differently by country, US or UK spelling, "see below" |
 | Page structure | Page type declared, title and description, generic and numbered headings, sections in template order, prerequisites before steps, a closing Next steps or Related section, no steps on reference pages |
+| Cross-page | Duplicate titles and descriptions, broken internal links, pages nothing links to, parallel pages with the same sections, one spelling per term across the site, repeated paragraphs |
+| llms.txt and llms-full.txt | Format, entries that point to no page, pages missing or without a description, llms-full.txt holding every page in full and in order, nothing cut off, no leftover MDX, closed code fences |
 | Markdown | One h1 and no skipped levels, code blocks declare a language, no prompts in copyable commands, code blocks have a lead-in, images have alt text, HTML tables have headers, videos have captions |
 
 Code blocks, inline code, URLs, HTML and MDX components are never checked as prose. Spelling runs offline against an English dictionary (en-US or en-GB); add product names and terms to `vocab/accept.txt`. Bold and quoted text is treated as a UI label or a message and left alone.
-
-Later releases add two areas:
-
-- Cross-page consistency: one spelling per term, duplicate titles, parallel pages, orphan pages.
-- llms.txt and llms-full.txt.
 
 Sites that do not declare page types can turn off NL-PT002 in `norma.yaml`.
 

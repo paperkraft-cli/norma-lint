@@ -28,6 +28,10 @@ rules:
   # NL-W005: off
   # NL-W004-2: warning
 
+links:
+  base_path: ""               # route prefix removed from absolute links, such as /docs
+  ignore: []                  # link targets served another way, such as api/** 
+
 entry_pages: []               # pages exempt from the orphan rule (NL-X007), besides the docs root
 
 parallel_groups:              # pages that must share title form and section order (NL-X005, NL-X005-2)
@@ -37,11 +41,12 @@ parallel_groups:              # pages that must share title form and section ord
   #   optional: ["Troubleshooting"]
 
 llms:
+  enabled: auto              # auto: check when the file exists | true: require it | false: off
   txt: static/llms.txt        # path to a local file; never fetched
   full: static/llms-full.txt
-  full_enabled: true
+  full_enabled: auto         # auto | true | false
   base_url: "/"               # prefix removed from llms.txt URLs to match page routes
-  order: folders              # folders | a list of paths and globs in order
+  order: none                # none | folders | a list of paths in the order llms.txt should follow
   page_marker: "^# "          # how a new page starts in llms-full.txt
   source_line: "^Source: "    # optional line after the marker that holds the page URL
   include_optional: false     # treat the llms.txt Optional section as listed pages
