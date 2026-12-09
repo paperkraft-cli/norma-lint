@@ -1,0 +1,142 @@
+# Acme docs
+Source: /docs/index
+
+Acme sends events from your workspace to your server. Start with the setup guide, then read the pages for your task.
+
+## Get started
+
+- [Get started with Acme](get-started.md)
+- [Rotate an API key](guides/rotate-keys.md)
+- [Create a webhook](guides/create-webhook.md)
+
+## In this section
+
+- [API keys](concepts/api-keys.md)
+- [Limits](reference/limits.md)
+
+# Get started with Acme
+Source: /docs/get-started
+
+Acme sends events from your workspace to your server. The setup takes about ten minutes.
+
+## Before you begin
+
+You need an Acme workspace and Node 20 or later.
+
+## Install the command line tool
+
+Install the Acme tool from npm:
+
+```sh
+npm install --global acme
+```
+
+The tool prints its version when the install ends.
+
+## Sign in
+
+Sign in with your workspace account:
+
+```sh
+acme login
+```
+
+Your browser opens the sign-in page. The terminal shows your workspace name.
+
+## Next steps
+
+- [Create a webhook](guides/create-webhook.md)
+- [Rotate an API key](guides/rotate-keys.md)
+
+# Rotate an API key
+Source: /docs/guides/rotate-keys
+
+Acme API keys expire after 90 days. Rotate a key before that date to keep your scripts working.
+
+## Before you begin
+
+You need the owner role in your workspace. For background, see [API keys](../concepts/api-keys.md).
+
+## Rotate the key
+
+1. Open **Settings**.
+2. Select the key to rotate.
+3. Click **Rotate**. A dialog shows the replacement key.
+4. Copy the key and store it in your secrets manager.
+
+## Verify
+
+Run a request with the replacement key:
+
+```sh
+acme keys test
+```
+
+The command prints `ok`.
+
+## Next steps
+
+Check how many keys your plan allows in [Limits](../reference/limits.md).
+
+# Create a webhook
+Source: /docs/guides/create-webhook
+
+A webhook sends each Acme event to your server as an HTTP request. You choose the address and the events.
+
+## Before you begin
+
+You need a server with a public HTTPS address. You also need an API key. To make one, see [Get started with Acme](../get-started.md).
+
+## Create the webhook
+
+1. Open **Settings**.
+2. Click **Webhooks**.
+3. Enter the address of your server.
+4. Click **Create**. The webhook appears in the list.
+
+## Verify
+
+Send a test event from the terminal:
+
+```sh
+acme webhooks test
+```
+
+Your server receives a request with the test event.
+
+## Next steps
+
+Keep the signing key safe. See [Rotate an API key](rotate-keys.md).
+
+# API keys
+Source: /docs/concepts/api-keys
+
+An API key identifies a script when it calls Acme. Each key belongs to one workspace.
+
+## How API keys work
+
+Your script sends the key with every request. Acme checks the key and finds the workspace. A key expires after 90 days.
+
+## When to use more than one key
+
+Give each script its own key. You can then replace one key and leave the others alone.
+
+## Related
+
+- [Rotate an API key](../guides/rotate-keys.md)
+- [Limits](../reference/limits.md)
+
+# Limits
+Source: /docs/reference/limits
+
+Acme applies these limits to every workspace. The limits depend on your plan.
+
+| Plan | API keys | Webhooks | Events per day |
+|---|---|---|---|
+| Free | 5 | 10 | 10,000 |
+| Team | 50 | 100 | 1,000,000 |
+
+## Related
+
+- [API keys](../concepts/api-keys.md)
+- [Acme docs](../index.md)

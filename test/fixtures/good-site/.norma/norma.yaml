@@ -1,0 +1,12 @@
+standard: "1.6"
+style_profile: G
+product_name: Acme
+docs_dir: docs
+include: ["docs/**/*.{md,mdx}"]
+min_level: suggestion
+llms:
+  enabled: true
+  txt: static/llms.txt
+  full: static/llms-full.txt
+  full_enabled: true
+  base_url: "/"

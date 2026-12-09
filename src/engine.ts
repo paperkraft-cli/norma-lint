@@ -14,15 +14,22 @@ export interface LintResult {
 /** The finding reported when a file cannot be parsed. Every other rule skips that file. */
 export const PARSE_RULE = { id: "NL-I006", check: "I6", section: "21.1" };
 
-export function lint(files: string[], config: Config, rules: Rule[], sources?: Map<string, string>): LintResult {
+/**
+ * `context` is the rest of the site, read so that cross-page rules see every page
+ * when only some files are being checked. Findings are reported for `files` only.
+ */
+export function lint(files: string[], config: Config, rules: Rule[], sources?: Map<string, string>, context: string[] = []): LintResult {
   const findings: Finding[] = [];
   const pages: Page[] = [];
   const switches = new Map<string, Switches>();
+  const requested = new Set(files.map((f) => toRel(config.root, f)));
+  const partial = context.some((f) => !requested.has(toRel(config.root, f)));
 
-  for (const file of files) {
+  for (const file of [...new Set([...files, ...context])]) {
     const rel = toRel(config.root, file);
     const result = parsePage(file, rel, sources?.get(file));
     if (isFailure(result)) {
+      if (!requested.has(rel)) continue;
       findings.push({
         rule: PARSE_RULE.id,
         also: [],
@@ -50,6 +57,8 @@ export function lint(files: string[], config: Config, rules: Rule[], sources?: M
     const ids = [rule.id, ...(rule.also ?? []).map((a) => a.id)];
 
     const add = (file: string | null, at: Position | undefined, message: string) => {
+      // On a partial run, keep what belongs to the requested files; site-wide and llms-file findings need a full run.
+      if (partial && (file === null || !requested.has(file))) return;
       const line = at?.line ?? 1;
       if (file && switches.get(file)?.isOff(ids, line)) return;
       findings.push({
@@ -81,6 +90,7 @@ export function lint(files: string[], config: Config, rules: Rule[], sources?: M
       });
     if (rule.scope === "page") {
       for (const page of pages) {
+        if (!requested.has(page.rel)) continue;
         try {
           rule.run(page, ctx, (at, message) => add(page.rel, at, message));
         } catch (err) {

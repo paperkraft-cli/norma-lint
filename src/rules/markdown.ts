@@ -323,8 +323,15 @@ export const videoCaptions: PageRule = {
   run(page, _ctx, report) {
     const message = 'Video has no captions. Add <track kind="captions" src="..."> inside the <video>.';
     const captions = /<track\b[^>]*\bkind\s*=\s*["']?captions/i;
-    visit(page.tree, (node: Node) => {
-      if (node.type === "html") {
+    visit(page.tree, (node: Node, _index, parent) => {
+      if (node.type === "paragraph" && node.position) {
+        // Inline HTML arrives as separate open and close tags, so read the paragraph's source as one piece.
+        const from = node.position.start.offset ?? 0;
+        const raw = page.source.slice(from, node.position.end.offset ?? from);
+        for (const m of raw.matchAll(/<video\b[^>]*\/>|<video\b[^]*?<\/video>/gi)) {
+          if (!captions.test(m[0])) report(offsetIn(node, raw, m.index!), message);
+        }
+      } else if (node.type === "html" && (parent as Node | undefined)?.type !== "paragraph") {
         const value = (node as Html).value;
         for (const m of value.matchAll(/<video\b[^>]*\/>|<video\b[^]*?<\/video>/gi)) {
           if (!captions.test(m[0])) report(offsetIn(node, value, m.index!), message);

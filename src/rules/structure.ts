@@ -347,7 +347,7 @@ export const headingPunctuation: PageRule = {
 
 function isPrerequisite(ctx: RuleContext, h: Heading): boolean {
   const names = ctx.config.lists.words("lists/prerequisite-headings.txt").map(lower);
-  return names.includes(lower(text(h)));
+  return names.includes(lower(text(h)).replace(/[.:]+$/, ""));
 }
 
 const CLOSING = new Set(["next steps", "related", "see also", "learn more", "in this section"]);

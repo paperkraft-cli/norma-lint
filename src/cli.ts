@@ -40,7 +40,9 @@ program
         : `${config.include.join(", ")} (include in ${config.normaDir ? ".norma/norma.yaml" : "the default settings"})`;
       throw new Error(`No Markdown or MDX files match ${where}.`);
     }
-    const result = lint(files, config, builtinRules);
+    // With named paths, the rest of the site is still read so cross-page rules judge against every page.
+    const context = paths.length ? await collectFiles(config, [], process.cwd()) : [];
+    const result = lint(files, config, builtinRules, undefined, context);
     const seconds = (performance.now() - began) / 1000;
     console.log(opts.format === "json" ? formatJson(result, config, pkg.version) : formatText(result, config, seconds));
 

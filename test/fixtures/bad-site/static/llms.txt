@@ -1,0 +1,7 @@
+## Docs
+
+- [Markup faults](/docs/guides/markup): Rotate keys.
+- [Acme docs](/docs/index): Start here.
+- [Prose faults](/docs/guides/prose)
+- [Old page](/docs/guides/old-page): Gone.
+- Keys: /docs/concepts/steps

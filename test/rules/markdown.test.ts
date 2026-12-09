@@ -273,3 +273,13 @@ describe("NL-I006-2 merge-conflict markers", () => {
     expect(run("NL-I006-2", page(md))).toEqual([]);
   });
 });
+
+describe("fixes from the bad-site fixture", () => {
+  it("flags a video written on one line in Markdown", () => {
+    expect(run("NL-AC015", page('<video src="/demo.mp4"></video>'))).toHaveLength(1);
+    expect(run("NL-AC015", page('Watch <video src="/demo.mp4" /> now.'))).toHaveLength(1);
+  });
+  it("accepts a one-line video with captions", () => {
+    expect(run("NL-AC015", page('<video src="/d.mp4"><track kind="captions" src="/d.vtt"></video>'))).toEqual([]);
+  });
+});

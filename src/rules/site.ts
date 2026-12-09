@@ -3,7 +3,7 @@ import { toString } from "mdast-util-to-string";
 import picomatch from "picomatch";
 import type { Node } from "unist";
 import { visit } from "unist-util-visit";
-import { pageSegments, phrasePattern } from "../prose.js";
+import { pageSegments, phrasePattern, startsSentence } from "../prose.js";
 import { indexRoutes, isPageLink, normalize, resolveLink } from "../routes.js";
 import type { Page, Profile, RuleContext, SiteRule } from "../types.js";
 import { isJsx, jsxAttr, start, type JsxElement } from "./util.js";
@@ -308,7 +308,7 @@ export const termVariants: SiteRule = {
     ]);
     const isTerm = (a: string, b: string) => !small.has(a.toLowerCase()) && !small.has(b.toLowerCase());
     const visible = (page: Page) => pageSegments(page).filter((s) => s.kind !== "heading");
-    const atStart = (text: string, from: number) => /(^|[.!?:]\s+)$/.test(text.slice(0, from));
+    const atStart = (text: string, from: number) => startsSentence(text, from);
 
     for (const page of pages) {
       for (const s of visible(page)) {

@@ -154,6 +154,26 @@ export function phrasePattern(phrase: string): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{N}_'\u2019-])${body}(?![\\p{L}\\p{N}_-]|['\u2019]\\p{L})`, "giu");
 }
 
+/** How a matched phrase is looked up again: lower case, single spaces, straight apostrophes. */
+export const phraseKey = (s: string) => s.toLowerCase().replace(/\s+/g, " ").replace(/\u2019/g, "'").trim();
+
+/**
+ * One pattern for a whole word list, so a list is one pass over the text and not one pass per entry.
+ * Longer phrases come first, so "delves into" wins over "delve".
+ */
+export function phraseSetPattern(phrases: string[]): RegExp | null {
+  const bodies = [...new Set(phrases.map((p) => p.trim()).filter(Boolean))].sort((a, b) => b.length - a.length).map(phraseBody);
+  if (!bodies.length) return null;
+  return new RegExp(`(?<![\\p{L}\\p{N}_'\u2019-])(?:${bodies.join("|")})(?![\\p{L}\\p{N}_-]|['\u2019]\\p{L})`, "giu");
+}
+
+/** True when `at` starts the text or follows a sentence end. Looks back a few characters only. */
+export function startsSentence(text: string, at: number, ends = ".!?:"): boolean {
+  let i = at - 1;
+  while (i >= 0 && /\s/.test(text[i])) i--;
+  return i < 0 || (i < at - 1 && ends.includes(text[i]));
+}
+
 export interface Sentence extends Range {
   text: string;
   words: number;

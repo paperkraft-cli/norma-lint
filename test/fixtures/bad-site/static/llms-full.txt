@@ -1,0 +1,20 @@
+# How to Rotate Your Keys
+Source: /docs/guides/prose
+
+The API will return a key.
+
+<Tabs>
+[truncated]
+
+# Acme docs
+Source: /docs/index
+
+Acme sends events to your server and it then
+
+# Connect a
+Source: /docs/connectors/a
+
+Intro for the page.
+
+```sh
+acme connect

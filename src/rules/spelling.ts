@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import nspell from "nspell";
-import { OPAQUE, pageSegments, phrasePattern, type Segment } from "../prose.js";
+import { OPAQUE, pageSegments, phraseKey, phraseSetPattern, type Segment } from "../prose.js";
 import type { PageRule, Profile, RuleContext } from "../types.js";
 
 const both: Profile[] = ["G", "M"];
@@ -33,12 +33,14 @@ export const noContractions: PageRule = {
   good: "Do not share your key.",
   run(page, ctx, report) {
     if (language(ctx).contractions) return;
+    const pairs = contractionPairs(ctx);
+    const longOf = new Map(pairs.map(([short, long]) => [phraseKey(short), long]));
+    const re = phraseSetPattern(pairs.map(([short]) => short));
+    if (!re) return;
     for (const s of pageSegments(page)) {
-      for (const [short, long] of contractionPairs(ctx)) {
-        for (const m of s.text.matchAll(phrasePattern(short))) {
-          if (s.isProtected(m.index!, m.index! + m[0].length)) continue;
-          report(s.pos(m.index!), `Write "${long}", not "${m[0]}". Contractions are off for this site.`);
-        }
+      for (const m of s.text.matchAll(re)) {
+        if (s.isProtected(m.index!, m.index! + m[0].length)) continue;
+        report(s.pos(m.index!), `Write "${longOf.get(phraseKey(m[0]))}", not "${m[0]}". Contractions are off for this site.`);
       }
     }
   },
@@ -61,15 +63,24 @@ export const contractionStyle: PageRule = {
   run(page, ctx, report) {
     if (!language(ctx).contractions || page.type === "reference") return;
     const segs = pageSegments(page);
-    const all = segs.map((s) => s.text).join("\n");
-    for (const [short, long] of contractionPairs(ctx)) {
-      if (ctx.config.profile === "G" && !phrasePattern(short).test(all)) continue;
-      for (const s of segs) {
-        for (const m of s.text.matchAll(phrasePattern(long))) {
-          if (s.isProtected(m.index!, m.index! + m[0].length)) continue;
-          const why = ctx.config.profile === "M" ? "Profile M uses contractions" : "This page also uses it";
-          report(s.pos(m.index!), `Consider "${short}" for "${m[0]}". ${why}.`);
-        }
+    const pairs = contractionPairs(ctx);
+    const shortOf = new Map(pairs.map(([short, long]) => [phraseKey(long), short]));
+    const shorts = phraseSetPattern(pairs.map(([short]) => short));
+    const longs = phraseSetPattern(pairs.map(([, long]) => long));
+    if (!shorts || !longs) return;
+    // Profile G only asks for consistency: a spelled-out form counts when the page also uses its contraction.
+    const used = new Set<string>();
+    if (ctx.config.profile === "G") {
+      for (const s of segs) for (const m of s.text.matchAll(shorts)) used.add(phraseKey(m[0]));
+      if (used.size === 0) return;
+    }
+    const why = ctx.config.profile === "M" ? "Profile M uses contractions" : "This page also uses it";
+    for (const s of segs) {
+      for (const m of s.text.matchAll(longs)) {
+        const short = shortOf.get(phraseKey(m[0]))!;
+        if (ctx.config.profile === "G" && !used.has(phraseKey(short))) continue;
+        if (s.isProtected(m.index!, m.index! + m[0].length)) continue;
+        report(s.pos(m.index!), `Consider "${short}" for "${m[0]}". ${why}.`);
       }
     }
   },
@@ -93,7 +104,7 @@ function speller(locale: string, ctx: RuleContext): ReturnType<typeof nspell> {
  * Hunspell suggestions slow down sharply on long or foreign words. They are a hint,
  * not the finding, so they stop once a run has spent its budget.
  */
-const SUGGEST_BUDGET_MS = 1500;
+const SUGGEST_BUDGET_MS = 400;
 let suggestSpent = 0;
 
 function suggestWith(check: ReturnType<typeof nspell>, word: string): string[] {
@@ -102,6 +113,17 @@ function suggestWith(check: ReturnType<typeof nspell>, word: string): string[] {
   const ideas = check.suggest(word).slice(0, 2);
   suggestSpent += performance.now() - began;
   return ideas;
+}
+
+/** A word gets one verdict per run, however many pages it is on. */
+const verdictCache = new WeakMap<object, Map<string, string | null>>();
+function verdictsFor(check: object): Map<string, string | null> {
+  let map = verdictCache.get(check);
+  if (!map) {
+    map = new Map();
+    verdictCache.set(check, map);
+  }
+  return map;
 }
 
 const WORD = /\p{L}[\p{L}'’]*/gu;
@@ -133,7 +155,7 @@ export const spelling: PageRule = {
     }
     const [, ...pairs] = ctx.config.lists.words("lists/spelling-pairs.tsv").map((r) => r.split("\t"));
     for (const pair of pairs) for (const w of pair) known.add(w.toLowerCase());
-    const verdicts = new Map<string, string | null>();
+    const verdicts = verdictsFor(check);
     const suggest = (word: string) => suggestWith(check, word);
 
     const verdict = (word: string): string | null => {

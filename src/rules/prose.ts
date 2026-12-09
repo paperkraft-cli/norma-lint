@@ -1,15 +1,20 @@
 import { toString } from "mdast-util-to-string";
 import type { Link } from "mdast";
 import { visit } from "unist-util-visit";
-import { OPAQUE, pageSegments, phraseBody, phrasePattern, sentences, type Segment } from "../prose.js";
+import { OPAQUE, pageSegments, phraseBody, phraseKey, phrasePattern, phraseSetPattern, sentences, startsSentence, type Segment } from "../prose.js";
 import type { PageRule, Position, Profile, Report, RuleContext } from "../types.js";
 import { start } from "./util.js";
 
 const both: Profile[] = ["G", "M"];
 
+const acceptedCache = new WeakMap<Segment, { start: number; end: number }[]>();
+
 /** Ranges matched by vocab/accept.txt. Entries are case-sensitive regular expressions. */
 function acceptedRanges(segment: Segment, ctx: RuleContext): { start: number; end: number }[] {
+  const cached = acceptedCache.get(segment);
+  if (cached) return cached;
   const out: { start: number; end: number }[] = [];
+  acceptedCache.set(segment, out);
   for (const entry of ctx.config.lists.words("vocab/accept.txt")) {
     let re: RegExp;
     try {
@@ -51,6 +56,24 @@ function eachMatch(
   }
 }
 
+const setPatterns = new Map<string, RegExp | null>();
+
+/** Like eachMatch, for every phrase of a list in one pass. `found` gets the list entry that matched. */
+function eachPhrase(
+  segments: Segment[],
+  ctx: RuleContext,
+  phrases: string[],
+  found: (m: RegExpMatchArray, segment: Segment, phrase: string) => void,
+  opts: MatchOptions = {},
+): void {
+  const id = phrases.join("\n");
+  if (!setPatterns.has(id)) setPatterns.set(id, phraseSetPattern(phrases));
+  const re = setPatterns.get(id);
+  if (!re) return;
+  const byKey = new Map(phrases.map((p) => [phraseKey(p), p]));
+  eachMatch(segments, ctx, re, (m, s) => found(m, s, byKey.get(phraseKey(m[0])) ?? m[0]), opts);
+}
+
 function at(segment: Segment, offset: number) {
   return segment.pos(offset);
 }
@@ -72,12 +95,10 @@ export const voice: PageRule = {
   good: "The API returns a 201 status code.\nTurn on the toggle.",
   run(page, ctx, report) {
     const segs = pageSegments(page);
-    for (const phrase of ctx.config.lists.words("lists/first-person.txt")) {
-      eachMatch(segs, ctx, phrasePattern(phrase), (m, s) => {
-        if (/^we$/i.test(m[0]) && /^\s+recommend/i.test(s.text.slice(m.index! + 2))) return;
-        report(at(s, m.index!), `Write to the reader as "you": ${quote(m[0])}.`);
-      });
-    }
+    eachPhrase(segs, ctx, ctx.config.lists.words("lists/first-person.txt"), (m, s) => {
+      if (/^we$/i.test(m[0]) && /^\s+recommend/i.test(s.text.slice(m.index! + 2, m.index! + 14))) return;
+      report(at(s, m.index!), `Write to the reader as "you": ${quote(m[0])}.`);
+    });
     eachMatch(segs, ctx, /(?<![\p{L}'])will\s+(?!not\b)(\p{L}+)/giu, (m, s) => {
       report(at(s, m.index!), `Use the present tense: ${quote(m[0])}.`);
     });
@@ -194,7 +215,7 @@ export const uiVerbs: PageRule = {
         const next = m.index! + m[0].length + (after.length - after.trimStart().length);
         const pressesControl = /^\s+(the\s+)?(\S+\s+){0,2}button\b/i.test(after) || s.strong.some((r) => r.start === next);
         if ((word === "press" || word === "hit") && !pressesControl) return;
-        if (word === "navigate to" && /\bto\s*$/i.test(s.text.slice(0, m.index!))) return;
+        if (word === "navigate to" && /\bto\s*$/i.test(s.text.slice(Math.max(0, m.index! - 30), m.index!))) return;
         if (rule.when === "checkbox" && !/check\s?box/.test(sentence)) return;
         if (rule.when === "verb" && !/^\s+(the|on|off|it|this|that|between)\b/i.test(after)) return;
         if (rule.when === "toggle" && !/\b(toggle|switch)\b/.test(sentence)) return;
@@ -275,17 +296,15 @@ export const bannedWords: PageRule = {
   good: "Click **Share**.\nUse lists to group tasks.",
   run(page, ctx, report) {
     const segs = pageSegments(page);
-    for (const [word, b] of bannedFor(ctx, "warning")) {
-      eachMatch(segs, ctx, phrasePattern(word), (m, s) => {
-        report(at(s, m.index!), `Avoid "${m[0]}": ${advice(b.use)}.`);
-      });
-    }
-    for (const line of ctx.config.lists.words("vocab/reject.txt")) {
-      const [word, reason] = line.split(/\s+#\s*/, 2);
-      eachMatch(segs, ctx, phrasePattern(word), (m, s) => {
-        report(at(s, m.index!), reason ? `Avoid "${m[0]}": ${reason}.` : `Avoid "${m[0]}" (vocab/reject.txt).`);
-      });
-    }
+    const banned = new Map(bannedFor(ctx, "warning"));
+    eachPhrase(segs, ctx, [...banned.keys()], (m, s, word) => {
+      report(at(s, m.index!), `Avoid "${m[0]}": ${advice(banned.get(word)!.use)}.`);
+    });
+    const rejected = new Map(ctx.config.lists.words("vocab/reject.txt").map((line) => line.split(/\s+#\s*/, 2) as [string, string | undefined]));
+    eachPhrase(segs, ctx, [...rejected.keys()], (m, s, word) => {
+      const reason = rejected.get(word);
+      report(at(s, m.index!), reason ? `Avoid "${m[0]}": ${reason}.` : `Avoid "${m[0]}" (vocab/reject.txt).`);
+    });
   },
 };
 
@@ -305,15 +324,11 @@ export const cautionWords: PageRule = {
   good: "Rotate keys every 90 days.",
   run(page, ctx, report) {
     const segs = pageSegments(page);
-    for (const [word, b] of bannedFor(ctx, "suggestion")) {
-      if (word === "will") continue;
-      if (word === "may" && page.type === "legal") continue;
-      const opener = /^there (is|are)$/.test(word);
-      eachMatch(segs, ctx, phrasePattern(word), (m, s) => {
-        if (opener && !/(^|[.!?]\s+)$/.test(s.text.slice(0, m.index!))) return;
-        report(at(s, m.index!), `"${m[0]}" is on the avoid list. Consider: ${advice(b.use)}.`);
-      });
-    }
+    const caution = new Map(bannedFor(ctx, "suggestion").filter(([word]) => word !== "will" && !(word === "may" && page.type === "legal")));
+    eachPhrase(segs, ctx, [...caution.keys()], (m, s, word) => {
+      if (/^there (is|are)$/.test(word) && !startsSentence(s.text, m.index!, ".!?")) return;
+      report(at(s, m.index!), `"${m[0]}" is on the avoid list. Consider: ${advice(caution.get(word)!.use)}.`);
+    });
   },
 };
 
@@ -336,11 +351,9 @@ export const tone: PageRule = {
     const segs = pageSegments(page);
     eachMatch(segs, ctx, /!(?!=)/g, (m, s) => report(at(s, m.index!), "Remove the exclamation mark."));
     eachMatch(segs, ctx, EMOJI, (m, s) => report(at(s, m.index!), `Remove the emoji ${m[0]}.`));
-    for (const word of ctx.config.lists.words("lists/praise.txt")) {
-      eachMatch(segs, ctx, phrasePattern(word), (m, s) => {
-        report(at(s, m.index!), `Remove "${m[0]}". State what the product does instead of praising it.`);
-      });
-    }
+    eachPhrase(segs, ctx, ctx.config.lists.words("lists/praise.txt"), (m, s) => {
+      report(at(s, m.index!), `Remove "${m[0]}". State what the product does instead of praising it.`);
+    });
   },
 };
 
@@ -487,7 +500,7 @@ export const numericDates: PageRule = {
   run(page, ctx, report) {
     eachMatch(pageSegments(page), ctx, NUMERIC_DATE, (m, s) => {
       if (m[2] === "." && m[4].length !== 4) return;
-      if (/v(ersion)?\s*$/i.test(s.text.slice(0, m.index!))) return;
+      if (/v(ersion)?\s*$/i.test(s.text.slice(Math.max(0, m.index! - 30), m.index!))) return;
       if (Number(m[1]) > 31 || Number(m[3]) > 31) return;
       report(at(s, m.index!), `Date "${m[0]}" reads differently by country. Write the month as a word, such as 8 December 2026.`);
     });
@@ -514,22 +527,21 @@ export const spellingLocale: PageRule = {
     const col = header.indexOf(locale);
     if (col < 0) return;
     const other = col === 0 ? 1 : 0;
-    const segs = pageSegments(page);
-    const reported = new WeakMap<Segment, Set<number>>();
+    const stems = new Map<string, { wrong: string; right: string }>();
     for (const row of rows) {
       const [wrong, right] = [row[other], row[col]];
       if (!wrong || !right || (locale === "en-GB" && wrong === "license")) continue;
-      const re = new RegExp(`(?<![\\p{L}])${wrong.replace(/e$/, "")}(e|es|ed|er|ers|ing|s|d|ation|ations)?(?![\\p{L}])`, "giu");
-      eachMatch(segs, ctx, re, (m, s) => {
-        if (!m[0].toLowerCase().startsWith(wrong.toLowerCase().replace(/e$/, ""))) return;
-        if (m[0] === m[0].toUpperCase()) return;
-        const seen = reported.get(s) ?? new Set<number>();
-        if (seen.has(m.index!)) return;
-        seen.add(m.index!);
-        reported.set(s, seen);
-        report(at(s, m.index!), `"${m[0]}" is ${header[other]} spelling. This site uses ${locale}: ${right}.`);
-      });
+      stems.set(wrong.toLowerCase().replace(/e$/, ""), { wrong, right });
     }
+    if (!stems.size) return;
+    // Longest stem first, so "organiz" is tried before a shorter stem that starts the same way.
+    const alternation = [...stems.keys()].sort((a, b) => b.length - a.length).join("|");
+    const re = new RegExp(`(?<![\\p{L}])(${alternation})(e|es|ed|er|ers|ing|s|d|ation|ations)?(?![\\p{L}])`, "giu");
+    eachMatch(pageSegments(page), ctx, re, (m, s) => {
+      if (m[0] === m[0].toUpperCase()) return;
+      const pair = stems.get(m[1].toLowerCase());
+      if (pair) report(at(s, m.index!), `"${m[0]}" is ${header[other]} spelling. This site uses ${locale}: ${pair.right}.`);
+    });
   },
 };
 
@@ -564,7 +576,7 @@ export const smallNumbers: PageRule = {
         const offset = sentence.start + m.index!;
         if (s.isProtected(offset, offset + 1)) continue;
         if (UNIT_AFTER.test(sentence.text.slice(m.index! + 1))) continue;
-        if (LABEL_BEFORE.test(sentence.text.slice(0, m.index!))) continue;
+        if (LABEL_BEFORE.test(sentence.text.slice(Math.max(0, m.index! - 30), m.index!))) continue;
         report(at(s, offset), `Write ${m[1]} as "${words[Number(m[1])]}" in running text.`);
       }
     }
@@ -659,11 +671,9 @@ export const valueInImage: PageRule = {
   good: "A workspace can have five API keys.",
   run(page, ctx, report: Report) {
     const segs = pageSegments(page);
-    for (const phrase of ctx.config.lists.words("lists/value-in-image-phrases.txt")) {
-      eachMatch(segs, ctx, phrasePattern(phrase), (m, s) => {
-        report(at(s, m.index!), "State the value in the text. Readers who can't see the image, and AI tools, miss it.");
-      });
-    }
+    eachPhrase(segs, ctx, ctx.config.lists.words("lists/value-in-image-phrases.txt"), (m, s) => {
+      report(at(s, m.index!), "State the value in the text. Readers who can't see the image, and AI tools, miss it.");
+    });
   },
 };
 
@@ -682,11 +692,9 @@ export const aiTells: PageRule = {
   good: "Webhooks send each event to your server.",
   run(page, ctx, report) {
     const segs = pageSegments(page);
-    for (const phrase of ctx.config.lists.words("lists/ai-tells.txt")) {
-      eachMatch(segs, ctx, phrasePattern(phrase), (m, s) => {
-        report(at(s, m.index!), `${quote(m[0])} reads as machine-written. Say the fact plainly.`);
-      });
-    }
+    eachPhrase(segs, ctx, ctx.config.lists.words("lists/ai-tells.txt"), (m, s) => {
+      report(at(s, m.index!), `${quote(m[0])} reads as machine-written. Say the fact plainly.`);
+    });
   },
 };
 
