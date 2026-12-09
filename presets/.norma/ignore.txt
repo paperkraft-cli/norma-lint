@@ -1,0 +1,3 @@
+# Files and folders Norma Lint skips. gitignore syntax, relative to the repository root.
+docs/legal/**
+docs/api/generated/**

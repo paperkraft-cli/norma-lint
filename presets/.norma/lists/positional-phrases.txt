@@ -1,0 +1,11 @@
+# Positional references (A2). 'strong' lines are warnings; others are suggestions.
+strong: as mentioned above
+strong: as mentioned below
+strong: see above
+strong: see below
+strong: the {noun} above
+strong: the {noun} below
+strong: earlier {noun}
+nouns: section step steps example table image screenshot code command list
+weak: above
+weak: below

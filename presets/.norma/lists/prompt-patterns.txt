@@ -1,0 +1,8 @@
+# Line starts that are prompts in shell blocks (C1). Regular expressions.
+^\$ 
+^% 
+^PS> 
+^PS [A-Z]:\\[^>]*> 
+^[A-Z]:\\>
+^> \S
+^❯ 

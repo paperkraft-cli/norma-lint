@@ -1,0 +1,17 @@
+# Verbs that state a visible result (NL-P002, NL-P003).
+appears
+opens
+shows
+displays
+closes
+updates
+changes
+is saved
+is created
+is added
+is deleted
+lists
+returns
+loads
+redirects
+starts

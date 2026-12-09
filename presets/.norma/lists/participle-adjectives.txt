@@ -1,0 +1,12 @@
+# 'is <participle>' forms that are adjectives, not passives (NL-W001-2).
+required
+enabled
+disabled
+supported
+deprecated
+installed
+connected
+allowed
+selected
+based
+located

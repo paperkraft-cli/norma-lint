@@ -1,0 +1,19 @@
+# UI verbs (Norma 5.6, W2). not: words to flag; use: what to write.
+G:
+  "click on": {use: click}
+  hit: {use: click}
+  check: {use: select, when: "checkbox"}
+  uncheck: {use: clear}
+  toggle: {use: "turn on, turn off", when: verb}
+  "navigate to": {use: "go to"}
+M:
+  click: {use: select, except: ["right-click", "with the mouse"]}
+  tap: {use: select}
+  hit: {use: select}
+  press: {use: select, except_keys: true}
+  "navigate to": {use: "go to"}
+  uncheck: {use: clear}
+  deselect: {use: clear}
+  enable: {use: "turn on", when: toggle}
+  disable: {use: "turn off", when: toggle}
+  "type in": {use: enter}

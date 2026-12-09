@@ -1,0 +1,12 @@
+# Code block languages treated as shell for prompt checks (C1).
+sh
+bash
+shell
+zsh
+console
+powershell
+pwsh
+ps1
+cmd
+bat
+fish

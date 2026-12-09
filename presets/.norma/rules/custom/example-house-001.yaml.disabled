@@ -1,0 +1,9 @@
+id: HOUSE-001
+kind: substitution
+area: prose
+severity: warning
+message: "Write \"{suggest}\", not \"{match}\"."
+swap:
+  web-hook: webhook
+  e-mail: email
+scope: prose

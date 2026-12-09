@@ -1,0 +1,16 @@
+# Verbs that make a step risky (NL-P004).
+delete
+remove
+revoke
+reset
+overwrite
+drop
+purge
+erase
+wipe
+destroy
+uninstall
+disconnect
+deactivate
+turn off
+disable

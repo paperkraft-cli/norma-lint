@@ -1,0 +1,8 @@
+# Role names (NL-P001-2). Add your product's roles.
+owner
+admin
+administrator
+member
+guest
+editor
+viewer

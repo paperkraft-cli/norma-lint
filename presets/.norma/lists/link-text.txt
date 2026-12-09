@@ -1,0 +1,10 @@
+# Link text that does not say where it goes (Norma 5.12, W6, AC12).
+here
+click here
+this page
+this document
+this link
+link
+read more
+more
+learn more

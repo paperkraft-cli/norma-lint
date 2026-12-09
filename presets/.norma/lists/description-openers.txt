@@ -1,0 +1,10 @@
+# Banned description openers (Norma 14.3, 5.2). NL-T002-3.
+Learn
+Learn how to
+Learn about
+This page
+This guide
+This article
+This document
+Discover
+In this

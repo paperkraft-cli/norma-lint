@@ -1,0 +1,23 @@
+# -ing words allowed as the first word of a title (Norma 5.1). NL-T001-2.
+Billing
+Pricing
+Logging
+Networking
+Onboarding
+Routing
+Testing
+Tracing
+Scheduling
+Hosting
+Caching
+Monitoring
+Licensing
+Branding
+Messaging
+Streaming
+Indexing
+Versioning
+Signing
+Building
+Debugging
+Troubleshooting

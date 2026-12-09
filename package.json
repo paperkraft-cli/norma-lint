@@ -1,0 +1,68 @@
+{
+  "name": "norma-lint",
+  "version": "0.1.0",
+  "description": "Norma Lint: a deterministic linter for documentation. Checks prose, Markdown, page structure, cross-page consistency and llms.txt against Norma, the Paperkraft Docs Standard.",
+  "license": "MIT",
+  "author": "Paperkraft",
+  "type": "module",
+  "bin": {
+    "norma": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "presets",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "docs",
+    "documentation",
+    "linter",
+    "markdown",
+    "mdx",
+    "style-guide",
+    "llms.txt",
+    "prose"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint:self": "node dist/cli.js lint test/fixtures/good-site",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "ignore": "^7.0.17",
+    "picocolors": "^1.1.1",
+    "picomatch": "^4.0.7",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "tinyglobby": "^0.2.17",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.11",
+    "@types/picomatch": "^4.0.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paperkraft-cli/norma-lint.git"
+  },
+  "homepage": "https://github.com/paperkraft-cli/norma-lint#readme",
+  "bugs": {
+    "url": "https://github.com/paperkraft-cli/norma-lint/issues"
+  }
+}

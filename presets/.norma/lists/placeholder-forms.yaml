@@ -1,0 +1,5 @@
+# Placeholder forms (Norma 5.8, C3). The profile form is expected; others are flagged.
+G: {code: "UPPER_SNAKE", pattern: '\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b'}
+M: {code: "<angle-brackets>", pattern: '<[a-z][a-z0-9-]*>', text: italic}
+detect: ['<[a-z][a-z0-9_-]*>', '\{[a-z][a-zA-Z0-9_]*\}', '\bYOUR_[A-Z_]+\b', '\[[a-z][a-z-]+\]', '\bmy-[a-z-]+\b']
+not_placeholders: ['\{id\}', 'List<T>', 'Promise<T>']   # syntax that looks like a placeholder

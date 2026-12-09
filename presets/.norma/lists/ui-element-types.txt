@@ -1,0 +1,8 @@
+# Element types 5.6 tells you to omit after a bold label (NL-W002-2).
+button
+link
+icon
+checkbox
+check box
+option
+field

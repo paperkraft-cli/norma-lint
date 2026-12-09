@@ -1,0 +1,48 @@
+# Banned words (Norma 7, 14.4, quick card 22). severity: warning (NL-W004) or suggestion (NL-W004-2).
+shared:
+  please: {use: "(delete)", severity: warning}
+  "please note": {use: "(delete)", severity: warning}
+  simply: {use: "(delete)", severity: warning}
+  just: {use: "(delete), only", severity: warning}
+  easy: {use: "(state the fact)", severity: warning}
+  easily: {use: "(delete)", severity: warning}
+  quick: {use: "(state the fact)", severity: warning}
+  quickly: {use: "(delete)", severity: warning}
+  currently: {use: "(state the version)", severity: warning}
+  soon: {use: "(delete)", severity: warning}
+  "at this time": {use: "(delete)", severity: warning}
+  "e.g.": {use: "for example", severity: warning}
+  "i.e.": {use: "that is", severity: warning}
+  "etc.": {use: "(list the items)", severity: warning}
+  "in order to": {use: "to", severity: warning}
+  "allows you to": {use: "lets you", severity: warning}
+  "enables you to": {use: "lets you", severity: warning}
+  whitelist: {use: "allowlist", severity: warning}
+  blacklist: {use: "blocklist", severity: warning}
+  master: {use: "primary", severity: suggestion}
+  slave: {use: "replica", severity: warning}
+  new: {use: "(state the version)", severity: suggestion}
+  should: {use: "must, or give the instruction", severity: suggestion}
+  will: {use: "(present tense)", severity: suggestion}
+  would: {use: "can, or say what happens", severity: suggestion}
+  could: {use: "can, or say what happens", severity: suggestion}
+  may: {use: "can, or might", severity: suggestion}
+  once: {use: "after", severity: suggestion}
+G:
+  leverage: {use: "use", severity: warning}
+  kill: {use: "stop, exit, cancel", severity: warning}
+  dummy: {use: "placeholder", severity: warning}
+  desire: {use: "want, need", severity: warning}
+  dropdown: {use: "list, menu", severity: suggestion}
+M:
+  utilize: {use: "use", severity: warning}
+  "make use of": {use: "use", severity: warning}
+  "in addition": {use: "also", severity: warning}
+  since: {use: "because", severity: suggestion}
+  "dialog box": {use: "dialog", severity: warning}
+  "pop-up window": {use: "dialog", severity: warning}
+  very: {use: "(delete)", severity: warning}
+  quite: {use: "(delete)", severity: warning}
+  effectively: {use: "(delete)", severity: warning}
+  "there is": {use: "(rewrite; opener only)", severity: suggestion}
+  "there are": {use: "(rewrite; opener only)", severity: suggestion}

@@ -1,0 +1,1 @@
+# Words or phrases always flagged as a warning (NL-W004). One per line. Case-insensitive.
