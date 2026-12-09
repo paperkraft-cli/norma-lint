@@ -21,8 +21,8 @@ describe("NL-T003 heading markup", () => {
     expect(run("NL-T003", page(md))).toEqual([]);
   });
 
-  it("allows a code-only heading on a reference page", () => {
-    expect(run("NL-T003", page("## `max.retries`", "title: Settings\ntype: reference"))).toEqual([]);
+  it("allows a heading that is only a name in code font", () => {
+    expect(run("NL-T003", page("## `max.retries`"))).toEqual([]);
   });
 
   it("reports the position of the markup", () => {

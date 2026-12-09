@@ -1,7 +1,8 @@
 import type { Rule } from "../types.js";
 import { markdownRules } from "./markdown.js";
+import { proseRules } from "./prose.js";
 
-export const builtinRules: Rule[] = [...markdownRules];
+export const builtinRules: Rule[] = [...proseRules, ...markdownRules];
 
 export function findRule(rules: Rule[], id: string): Rule | undefined {
   const want = id.toUpperCase();

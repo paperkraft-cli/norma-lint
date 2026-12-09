@@ -37,12 +37,12 @@ export const headingMarkup: PageRule = {
   section: "5.1",
   title: "Headings carry no bold, code or links",
   detects: "A heading that contains bold text, inline code, a link or an image.",
-  notFlagged: "On reference pages, a heading that is only a setting or field name in code font.",
+  notFlagged: "A heading that is only a setting, field or type name in code font, as on reference pages.",
   bad: "## **Feature overview**\n## The [API](/api) key",
   good: "## Create a sprint",
   run(page, _ctx, report) {
     visit(page.tree, "heading", (heading: Heading) => {
-      if (page.type === "reference" && heading.children.length === 1 && heading.children[0].type === "inlineCode") return;
+      if (heading.children.length === 1 && heading.children[0].type === "inlineCode") return;
       const kinds: [string, string][] = [
         ["strong", "bold text"],
         ["inlineCode", "inline code"],
