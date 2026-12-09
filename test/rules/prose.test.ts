@@ -140,8 +140,8 @@ describe("NL-W007 pronoun opener", () => {
 describe("NL-S001 dashes", () => {
   cases(
     "NL-S001",
-    ["Labels — changes apply today.", "Labels – changes apply.", "**Note**—read this."],
-    ["Labels. Changes apply today.", "Pages 1–5 load.", "A well-known key.", "Run `a — b`."],
+    ["Labels — changes apply today.", "Labels – changes apply.", "**Note**—read this.", "Four tabs - Home and Chat."],
+    ["Labels. Changes apply today.", "Pages 1–5 load.", "A well-known key.", "Run `a — b`.", "- A list item", "Set x-y to 3."],
   );
   it("is off when the profile allows dashes", () => {
     expect(flags("NL-S001", "A — B.", (c) => (c.raw = { ...c.raw, language: { dashes: "on" } }))).toEqual([]);
@@ -163,6 +163,15 @@ describe("NL-S001-3 spelling locale", () => {
     ["Invite your organization.", "Pick a color.", "Click **Colour**.", "Set `colour: red`."],
   );
   cases("NL-S001-3", ["Pick a color.", "Organize work."], ["Pick a colour.", "Buy a license."], (c) => (c.raw = { ...c.raw, language: { spelling: "en-GB" } }));
+});
+
+describe("NL-S001-3 reports each word once", () => {
+  it("does not report organization twice", () => {
+    expect(run("NL-S001-3", page("Invite your organization."), { tweak: (c) => (c.raw = { ...c.raw, language: { spelling: "en-GB" } }) })).toHaveLength(1);
+  });
+  it("skips all-caps words", () => {
+    expect(run("NL-S001-3", page("Status: AUTHORIZED."), { tweak: (c) => (c.raw = { ...c.raw, language: { spelling: "en-GB" } }) })).toEqual([]);
+  });
 });
 
 describe("NL-S001-4 small numbers", () => {

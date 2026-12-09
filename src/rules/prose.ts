@@ -453,17 +453,18 @@ export const dashes: PageRule = {
   profiles: both,
   section: "B",
   title: "No em or en dashes",
-  detects: "An em dash or en dash in prose, when norma.yaml sets language.dashes: off (the default).",
+  detects: "An em dash, an en dash, or a hyphen with a space on each side used as a dash, when norma.yaml sets language.dashes: off (the default).",
   notFlagged: "Code, URLs, bold and quoted text. Hyphens. An en dash between two numbers (a range).",
   bad: "Customize the color of your labels — changes apply today.",
   good: "Customize the color of your labels. Changes apply today.",
   run(page, ctx, report) {
     const lang = (ctx.config.raw.language ?? {}) as { dashes?: unknown };
     if (lang.dashes === true || lang.dashes === "on") return;
-    eachMatch(pageSegments(page), ctx, /[—–]/g, (m, s) => {
+    eachMatch(pageSegments(page), ctx, /[—–]|(?<=\S) -{1,2} (?=\S)/g, (m, s) => {
       const around = s.text.slice(Math.max(0, m.index! - 1), m.index! + 2);
       if (m[0] === "–" && /^\d–\d$/.test(around)) return;
-      report(at(s, m.index!), "Remove the dash. Use a comma, a colon or a new sentence.");
+      const offset = m[0].startsWith(" ") ? m.index! + 1 : m.index!;
+      report(at(s, offset), "Remove the dash. Use a comma, a colon or a new sentence.");
     });
   },
 };
@@ -514,12 +515,18 @@ export const spellingLocale: PageRule = {
     if (col < 0) return;
     const other = col === 0 ? 1 : 0;
     const segs = pageSegments(page);
+    const reported = new WeakMap<Segment, Set<number>>();
     for (const row of rows) {
       const [wrong, right] = [row[other], row[col]];
       if (!wrong || !right || (locale === "en-GB" && wrong === "license")) continue;
       const re = new RegExp(`(?<![\\p{L}])${wrong.replace(/e$/, "")}(e|es|ed|er|ers|ing|s|d|ation|ations)?(?![\\p{L}])`, "giu");
       eachMatch(segs, ctx, re, (m, s) => {
         if (!m[0].toLowerCase().startsWith(wrong.toLowerCase().replace(/e$/, ""))) return;
+        if (m[0] === m[0].toUpperCase()) return;
+        const seen = reported.get(s) ?? new Set<number>();
+        if (seen.has(m.index!)) return;
+        seen.add(m.index!);
+        reported.set(s, seen);
         report(at(s, m.index!), `"${m[0]}" is ${header[other]} spelling. This site uses ${locale}: ${right}.`);
       });
     }
